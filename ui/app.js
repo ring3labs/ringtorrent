@@ -119,6 +119,10 @@
       settingsTitle: 'RingTorrent Settings',
       settingsSub: 'All settings are saved automatically without installation',
       languageLabel: 'Language',
+      themeLabel: 'Theme',
+      themeAuto: 'Auto (System)',
+      themeDark: 'Dark',
+      themeLight: 'Light',
       encryptionLabel: 'Protocol encryption',
       encEnabled: 'Prefer encrypted (recommended)',
       encForced: 'Require encrypted',
@@ -300,6 +304,10 @@
       settingsTitle: 'Настройки RingTorrent',
       settingsSub: 'Все настройки сохраняются автоматически без установки',
       languageLabel: 'Язык',
+      themeLabel: 'Тема оформления',
+      themeAuto: 'Авто (системная)',
+      themeDark: 'Тёмная',
+      themeLight: 'Светлая',
       encryptionLabel: 'Шифрование протокола',
       encEnabled: 'Предпочитать (рекомендуется)',
       encForced: 'Только шифрованные',
@@ -368,7 +376,10 @@
 
   const state = {
     lang: 'en',
-    appVersion: '1.2.1',
+    themePref: 'auto',
+    resolvedTheme: 'dark',
+    sysTheme: 'dark',
+    appVersion: '1.3.0',
     isAssociated: false,
     torrents: [],
     stats: null,
@@ -514,6 +525,20 @@
     if (state.pendingAdd) renderAddFiles();
   }
 
+  function applyTheme(pref, { syncNative = true } = {}) {
+    const clean = (pref === 'light' || pref === 'dark') ? pref : 'auto';
+    state.themePref = clean;
+    const mqLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    const sys = state.sysTheme || (mqLight ? 'light' : 'dark');
+    const resolved = clean === 'auto' ? sys : clean;
+    state.resolvedTheme = resolved;
+    document.documentElement.setAttribute('data-theme', resolved);
+    drawSpeedChart();
+    if (syncNative) {
+      api()?.apply_theme_chrome(resolved);
+    }
+  }
+
   function toast(msg, kind = 'info', options = {}) {
     const stack = $('toastStack');
     const el = document.createElement('div');
@@ -542,8 +567,9 @@
     $(id).classList.add('hidden');
     if (id === 'addModal') state.pendingAdd = null;
     if (id === 'removeModal') state.removeId = null;
-    if (id === 'settingsModal' && state.settings && state.settings.language !== state.lang) {
-      applyLanguage(state.settings.language);
+    if (id === 'settingsModal' && state.settings) {
+      if (state.settings.language !== state.lang) applyLanguage(state.settings.language);
+      if ((state.settings.theme || 'auto') !== state.themePref) applyTheme(state.settings.theme || 'auto');
     }
   }
 
@@ -567,7 +593,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+    const isLight = state.resolvedTheme === 'light';
+    ctx.strokeStyle = isLight ? 'rgba(15,23,42,0.07)' : 'rgba(255,255,255,0.045)';
     ctx.lineWidth = 1;
     for (let i = 1; i <= 2; i++) {
       const y = (h / 3) * i;
@@ -607,8 +634,13 @@
       }
     }
 
-    drawSeries(state.ulHistory, 'rgba(90, 169, 255, 0.85)', null, null);
-    drawSeries(state.dlHistory, '#1ed6a4', 'rgba(30, 214, 164, 0.28)', 'rgba(30, 214, 164, 0.0)');
+    if (isLight) {
+      drawSeries(state.ulHistory, 'rgba(2, 132, 199, 0.85)', null, null);
+      drawSeries(state.dlHistory, '#059669', 'rgba(5, 150, 105, 0.22)', 'rgba(5, 150, 105, 0.0)');
+    } else {
+      drawSeries(state.ulHistory, 'rgba(90, 169, 255, 0.85)', null, null);
+      drawSeries(state.dlHistory, '#1ed6a4', 'rgba(30, 214, 164, 0.28)', 'rgba(30, 214, 164, 0.0)');
+    }
   }
 
   // ---- Filtering & Sorting ----
@@ -1204,7 +1236,9 @@
     const s = await a.get_settings();
     state.settings = s;
     const lang = s.language === 'ru' ? 'ru' : 'en';
+    const themePref = (s.theme === 'light' || s.theme === 'dark') ? s.theme : 'auto';
     $('setLanguage').value = lang;
+    $('setTheme').value = themePref;
     $('setSavePath').value = s.save_path || '';
     $('setDlLimit').value = s.dl_limit_kbps || 0;
     $('setUlLimit').value = s.ul_limit_kbps || 0;
@@ -1267,9 +1301,12 @@
       updateBannerVisibility();
     });
 
-    // Live language preview inside Settings
+    // Live language & theme preview inside Settings
     $('setLanguage').addEventListener('change', (e) => {
       applyLanguage(e.target.value);
+    });
+    $('setTheme').addEventListener('change', (e) => {
+      applyTheme(e.target.value);
     });
 
     // Filters
@@ -1548,6 +1585,7 @@
     $('btnSaveSettings').addEventListener('click', async () => {
       const payload = {
         language: $('setLanguage').value,
+        theme: $('setTheme').value,
         save_path: $('setSavePath').value.trim(),
         dl_limit_kbps: Math.max(0, Number($('setDlLimit').value) || 0),
         ul_limit_kbps: Math.max(0, Number($('setUlLimit').value) || 0),
@@ -1569,6 +1607,7 @@
       }
       state.settings = res.settings || payload;
       applyLanguage(state.settings.language || 'en');
+      applyTheme(state.settings.theme || 'auto');
       closeModal('settingsModal');
       toast(t().tSettingsSaved);
       poll();
@@ -1662,17 +1701,33 @@
     drawSpeedChart();
     const a = api();
     try {
-      const [info, s, assoc] = await Promise.all([
+      const [info, s, assoc, sysTheme] = await Promise.all([
         a?.get_app_info(),
         a?.get_settings(),
         a?.is_associated(),
+        a?.get_system_theme(),
       ]);
       if (info && info.version) state.appVersion = info.version;
       if (s) state.settings = s;
+      if (sysTheme === 'light' || sysTheme === 'dark') state.sysTheme = sysTheme;
       state.isAssociated = !!assoc;
+      applyTheme((s && s.theme) || 'auto', { syncNative: true });
       applyLanguage(s && s.language === 'ru' ? 'ru' : 'en');
     } catch {
+      applyTheme('auto', { syncNative: false });
       applyLanguage('en');
+    }
+
+    // Follow Windows theme changes live when Theme = Auto
+    const mq = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+    if (mq && mq.addEventListener) {
+      mq.addEventListener('change', async () => {
+        try {
+          const st = await a?.get_system_theme();
+          if (st === 'light' || st === 'dark') state.sysTheme = st;
+        } catch {}
+        if (state.themePref === 'auto') applyTheme('auto', { syncNative: true });
+      });
     }
 
     await poll();

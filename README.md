@@ -1,5 +1,9 @@
 <p align="center">
-  <img src="assets/ringtorrent.png" width="96" height="96" alt="RingTorrent logo" />
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="assets/ringtorrent_light.png" />
+    <source media="(prefers-color-scheme: dark)" srcset="assets/ringtorrent_dark.png" />
+    <img src="assets/ringtorrent_dark.png" width="96" height="96" alt="RingTorrent Triple Ring logo" />
+  </picture>
 </p>
 
 <h1 align="center">RingTorrent</h1>
@@ -31,6 +35,7 @@
 - **Windows integration** — registers in Windows 11 *Open With* and *Default Apps* without admin rights, and brings the existing window to the front when you open another `.torrent` file.
 - **Auto-updates via GitHub Releases** — checks `ring3labs/ringtorrent` on startup (optional) with one-click download, `MZ` + `SHA-256` verification, and safe replacement with `.bak` rollback.
 - **English & Russian UI** — English by default, switchable anytime in Settings.
+- **Auto / Dark / Light themes** — follows your Windows system theme (including the matching **Triple Ring** window icon and titlebar), or override manually in Settings.
 - **Safe with OneDrive** — config and fastresume state live in `%LOCALAPPDATA%\RingTorrent` to avoid cloud-sync file locks.
 
 ## Download

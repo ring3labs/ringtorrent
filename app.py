@@ -154,6 +154,124 @@ def associate_torrent_ext() -> dict[str, Any]:
         return {"error": f"Не удалось привязать .torrent: {exc}"}
 
 
+def get_windows_system_theme() -> str:
+    """Return 'light' or 'dark' based on Windows app theme preference."""
+    if os.name != "nt":
+        return "dark"
+    try:
+        import winreg
+
+        with winreg.OpenKey(
+            winreg.HKEY_CURRENT_USER,
+            r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
+        ) as key:
+            val, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
+            return "light" if int(val) == 1 else "dark"
+    except Exception:
+        return "dark"
+
+
+def resolve_theme(pref: str) -> str:
+    p = (pref or "auto").lower()
+    if p in ("light", "dark"):
+        return p
+    return get_windows_system_theme()
+
+
+def _find_window_hwnd(title: str = "RingTorrent") -> int:
+    import ctypes
+    from ctypes import wintypes
+
+    user32 = ctypes.windll.user32
+    user32.IsWindowVisible.argtypes = [wintypes.HWND]
+    user32.IsWindowVisible.restype = wintypes.BOOL
+    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
+    user32.GetWindowThreadProcessId.restype = wintypes.DWORD
+    user32.GetWindowTextLengthW.argtypes = [wintypes.HWND]
+    user32.GetWindowTextLengthW.restype = ctypes.c_int
+    user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
+    user32.GetWindowTextW.restype = ctypes.c_int
+    user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+    user32.FindWindowW.restype = wintypes.HWND
+
+    target_hwnd = 0
+    my_pid = os.getpid()
+    WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
+
+    def _enum_cb(hwnd: int, _lparam: int) -> bool:
+        nonlocal target_hwnd
+        if not user32.IsWindowVisible(hwnd):
+            return True
+        pid = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+        if pid.value != my_pid:
+            return True
+        length = user32.GetWindowTextLengthW(hwnd)
+        if length > 0:
+            buf = ctypes.create_unicode_buffer(length + 1)
+            user32.GetWindowTextW(hwnd, buf, length + 1)
+            if title.lower() in buf.value.lower():
+                target_hwnd = int(hwnd)
+                return False
+        return True
+
+    user32.EnumWindows(WNDENUMPROC(_enum_cb), 0)
+    if not target_hwnd:
+        found = user32.FindWindowW(None, title)
+        target_hwnd = int(found) if found else 0
+    return target_hwnd
+
+
+def apply_native_theme_chrome(resolved_theme: str, title: str = "RingTorrent") -> None:
+    """Update Windows 11 titlebar dark/light mode and window/taskbar icon live."""
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        hwnd = _find_window_hwnd(title)
+        if not hwnd:
+            return
+
+        dark_val = ctypes.c_int(0 if resolved_theme == "light" else 1)
+        try:
+            dwmapi = ctypes.windll.dwmapi
+            dwmapi.DwmSetWindowAttribute.argtypes = [
+                wintypes.HWND, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint
+            ]
+            dwmapi.DwmSetWindowAttribute(
+                wintypes.HWND(hwnd), 20, ctypes.byref(dark_val), ctypes.sizeof(dark_val)
+            )
+        except Exception:
+            pass
+
+        ico_name = "ringtorrent_light.ico" if resolved_theme == "light" else "ringtorrent_dark.ico"
+        ico_path = resource_path(f"assets/{ico_name}")
+        if not ico_path.exists():
+            return
+
+        user32 = ctypes.windll.user32
+        user32.LoadImageW.argtypes = [
+            wintypes.HINSTANCE, wintypes.LPCWSTR, ctypes.c_uint,
+            ctypes.c_int, ctypes.c_int, ctypes.c_uint,
+        ]
+        user32.LoadImageW.restype = wintypes.HANDLE
+        user32.SendMessageW.argtypes = [
+            wintypes.HWND, ctypes.c_uint, wintypes.WPARAM, wintypes.LPARAM
+        ]
+        user32.SendMessageW.restype = wintypes.LPARAM
+
+        h_small = user32.LoadImageW(None, str(ico_path), 1, 16, 16, 0x0010)
+        h_big = user32.LoadImageW(None, str(ico_path), 1, 32, 32, 0x0010)
+        if h_small:
+            user32.SendMessageW(wintypes.HWND(hwnd), 0x0080, 0, h_small)
+        if h_big:
+            user32.SendMessageW(wintypes.HWND(hwnd), 0x0080, 1, h_big)
+    except Exception:
+        pass
+
+
 def bring_window_to_front(window: webview.Window | None, title: str = "RingTorrent") -> None:
     """Reliably restore and focus our window on Windows 10/11."""
     if window is not None:
@@ -512,6 +630,14 @@ class RingTorrentAPI:
         except Exception as exc:
             return {"error": str(exc)}
 
+    def get_system_theme(self) -> str:
+        return get_windows_system_theme()
+
+    def apply_theme_chrome(self, resolved_theme: str) -> dict[str, Any]:
+        theme = "light" if str(resolved_theme).lower() == "light" else "dark"
+        apply_native_theme_chrome(theme)
+        return {"ok": True, "theme": theme}
+
 
 def start_ipc_server(api: RingTorrentAPI, stop_event: threading.Event) -> None:
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -571,6 +697,10 @@ def main() -> None:
     api = RingTorrentAPI(engine, updater, cli_args)
     start_ipc_server(api, stop_event)
 
+    initial_theme = resolve_theme(str(engine.get_settings().get("theme", "auto")))
+    initial_bg = "#f3f6fa" if initial_theme == "light" else "#0a0c10"
+    icon_name = "ringtorrent_light.ico" if initial_theme == "light" else "ringtorrent_dark.ico"
+
     ui_index = resource_path("ui/index.html")
     window = webview.create_window(
         title="RingTorrent",
@@ -579,7 +709,7 @@ def main() -> None:
         width=1160,
         height=740,
         min_size=(860, 560),
-        background_color="#0a0c10",
+        background_color=initial_bg,
     )
     api.attach_window(window)
 
@@ -590,12 +720,15 @@ def main() -> None:
     window.events.closed += _on_closed
 
     def _on_shown() -> None:
+        apply_native_theme_chrome(initial_theme)
         if cli_args:
             bring_window_to_front(window)
 
     window.events.shown += _on_shown
 
-    icon_file = resource_path("assets/ringtorrent.ico")
+    icon_file = resource_path(f"assets/{icon_name}")
+    if not icon_file.exists():
+        icon_file = resource_path("assets/ringtorrent.ico")
     try:
         webview.start(
             gui="edgechromium",

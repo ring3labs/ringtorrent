@@ -12,20 +12,26 @@
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none">
-            <circle cx="16" cy="16" r="12" stroke="url(#brandGrad)" stroke-width="2.6" stroke-dasharray="56 20" stroke-linecap="round" transform="rotate(-35 16 16)" />
-            <path d="M16 9.5v10.2m0 0-4.2-4.2m4.2 4.2 4.2-4.2" stroke="url(#brandGrad)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          <svg viewBox="0 0 128 128" fill="none">
+            <path d="M64 20 A44 44 0 1 1 26 86" stroke="url(#brandOuter)" stroke-width="11" stroke-linecap="round"/>
+            <path d="M94 64 A30 30 0 1 1 44 41" stroke="url(#brandMid)" stroke-width="9.5" stroke-linecap="round"/>
+            <path d="M64 47 A17 17 0 0 1 79 73" class="brand-inner-arc" stroke-width="8.5" stroke-linecap="round"/>
+            <circle cx="64" cy="64" r="7" class="brand-core"/>
             <defs>
-              <linearGradient id="brandGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#2ee6b6" />
-                <stop offset="1" stop-color="#22a6f2" />
+              <linearGradient id="brandOuter" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+                <stop class="g-o-1" />
+                <stop offset="1" class="g-o-2" />
+              </linearGradient>
+              <linearGradient id="brandMid" x1="108" y1="22" x2="22" y2="108" gradientUnits="userSpaceOnUse">
+                <stop class="g-m-1" />
+                <stop offset="1" class="g-m-2" />
               </linearGradient>
             </defs>
           </svg>
         </div>
         <div class="brand-text">
           <div class="brand-name">RingTorrent</div>
-          <div class="brand-sub" id="brandSub">ring3labs · v1.2.1</div>
+          <div class="brand-sub" id="brandSub">ring3labs · v1.3.0</div>
         </div>
       </div>
 
@@ -154,13 +160,19 @@
 
         <div id="emptyState" class="empty-state">
           <div class="empty-ring">
-            <svg viewBox="0 0 64 64" fill="none">
-              <circle cx="32" cy="32" r="24" stroke="url(#emptyGrad)" stroke-width="2.5" stroke-dasharray="104 46" stroke-linecap="round" transform="rotate(-40 32 32)" />
-              <path d="M32 20v20m0 0-8-8m8 8 8-8" stroke="url(#emptyGrad)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+            <svg viewBox="0 0 128 128" fill="none">
+              <path d="M64 20 A44 44 0 1 1 26 86" stroke="url(#emptyOuter)" stroke-width="9.5" stroke-linecap="round"/>
+              <path d="M94 64 A30 30 0 1 1 44 41" stroke="url(#emptyMid)" stroke-width="8.5" stroke-linecap="round"/>
+              <path d="M64 47 A17 17 0 0 1 79 73" class="brand-inner-arc" stroke-width="7.5" stroke-linecap="round"/>
+              <circle cx="64" cy="64" r="6.5" class="brand-core"/>
               <defs>
-                <linearGradient id="emptyGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#2ee6b6" />
-                  <stop offset="1" stop-color="#22a6f2" />
+                <linearGradient id="emptyOuter" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+                  <stop class="g-o-1" />
+                  <stop offset="1" class="g-o-2" />
+                </linearGradient>
+                <linearGradient id="emptyMid" x1="108" y1="22" x2="22" y2="108" gradientUnits="userSpaceOnUse">
+                  <stop class="g-m-1" />
+                  <stop offset="1" class="g-m-2" />
                 </linearGradient>
               </defs>
             </svg>
@@ -202,9 +214,21 @@
   <div id="dropOverlay" class="drop-overlay hidden">
     <div class="drop-card">
       <div class="drop-icon">
-        <svg viewBox="0 0 48 48" fill="none">
-          <circle cx="24" cy="24" r="18" stroke="#2ee6b6" stroke-width="2.5" stroke-dasharray="10 6"/>
-          <path d="M24 14v16m0 0-6-6m6 6 6-6" stroke="#2ee6b6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg viewBox="0 0 128 128" fill="none">
+          <path d="M64 20 A44 44 0 1 1 26 86" stroke="url(#dropOuter)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M94 64 A30 30 0 1 1 44 41" stroke="url(#dropMid)" stroke-width="8.5" stroke-linecap="round"/>
+          <path d="M64 47 A17 17 0 0 1 79 73" class="brand-inner-arc" stroke-width="7.5" stroke-linecap="round"/>
+          <circle cx="64" cy="64" r="6.5" class="brand-core"/>
+          <defs>
+            <linearGradient id="dropOuter" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+              <stop class="g-o-1" />
+              <stop offset="1" class="g-o-2" />
+            </linearGradient>
+            <linearGradient id="dropMid" x1="108" y1="22" x2="22" y2="108" gradientUnits="userSpaceOnUse">
+              <stop class="g-m-1" />
+              <stop offset="1" class="g-m-2" />
+            </linearGradient>
+          </defs>
         </svg>
       </div>
       <h3 id="dropTitle">Release the <code>.torrent</code> file</h3>
@@ -331,6 +355,14 @@
           </select>
         </div>
         <div class="field">
+          <label for="setTheme" data-i18n="themeLabel">Theme</label>
+          <select id="setTheme">
+            <option value="auto" data-i18n="themeAuto">Auto (System)</option>
+            <option value="dark" data-i18n="themeDark">Dark</option>
+            <option value="light" data-i18n="themeLight">Light</option>
+          </select>
+        </div>
+        <div class="field span-2">
           <label for="setEncryption" data-i18n="encryptionLabel">Protocol encryption</label>
           <select id="setEncryption">
             <option value="enabled" data-i18n="encEnabled">Prefer encrypted (recommended)</option>
@@ -383,7 +415,7 @@
         <div class="update-box span-2">
           <div class="update-head">
             <div>
-              <div class="assoc-title"><span data-i18n="updatesTitle">Updates</span> <span id="appVersionBadge" class="ver-pill">v1.2.1</span></div>
+              <div class="assoc-title"><span data-i18n="updatesTitle">Updates</span> <span id="appVersionBadge" class="ver-pill">v1.3.0</span></div>
               <div class="assoc-sub" id="updateStatusText" data-i18n="updateIdle">Ready to check for updates</div>
             </div>
             <div class="assoc-btns">

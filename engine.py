@@ -128,6 +128,7 @@ def _downsample_pieces(pieces: Any, buckets: int = 140) -> list[int]:
 
 DEFAULT_SETTINGS: dict[str, Any] = {
     "language": "en",
+    "theme": "auto",
     "save_path": "",
     "dl_limit_kbps": 0,
     "ul_limit_kbps": 0,
@@ -272,9 +273,13 @@ class TorrentEngine:
             lang = str(new_settings.get("language", self._settings.get("language", "en"))).lower()
             if lang not in ("en", "ru"):
                 lang = "en"
+            theme = str(new_settings.get("theme", self._settings.get("theme", "auto"))).lower()
+            if theme not in ("auto", "dark", "light"):
+                theme = "auto"
             self._settings.update(
                 {
                     "language": lang,
+                    "theme": theme,
                     "save_path": save_path,
                     "dl_limit_kbps": max(0, int(new_settings.get("dl_limit_kbps", 0) or 0)),
                     "ul_limit_kbps": max(0, int(new_settings.get("ul_limit_kbps", 0) or 0)),
