@@ -30,7 +30,7 @@
           </svg>
         </div>
         <span class="tb-title">RingTorrent</span>
-        <span class="tb-ver" id="tbVer">v1.4.0</span>
+        <span class="tb-ver" id="tbVer">v2.0.0</span>
         <span class="tb-sep">·</span>
         <span class="tb-org">ring3labs</span>
       </div>
@@ -49,33 +49,8 @@
     </header>
 
     <div class="app-shell">
-      <!-- Left Sidebar -->
+      <!-- Left Sidebar (starts straight with primary button — no duplicate logo) -->
       <aside class="sidebar">
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 128 128" fill="none">
-              <path d="M64 20 A44 44 0 1 1 26 86" stroke="url(#brandOuter)" stroke-width="11" stroke-linecap="round"/>
-              <path d="M94 64 A30 30 0 1 1 44 41" stroke="url(#brandMid)" stroke-width="9.5" stroke-linecap="round"/>
-              <path d="M64 47 A17 17 0 0 1 79 73" class="brand-inner-arc" stroke-width="8.5" stroke-linecap="round"/>
-              <circle cx="64" cy="64" r="7" class="brand-core"/>
-              <defs>
-                <linearGradient id="brandOuter" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
-                  <stop class="g-o-1" />
-                  <stop offset="1" class="g-o-2" />
-                </linearGradient>
-                <linearGradient id="brandMid" x1="108" y1="22" x2="22" y2="108" gradientUnits="userSpaceOnUse">
-                  <stop class="g-m-1" />
-                  <stop offset="1" class="g-m-2" />
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-          <div class="brand-text">
-            <div class="brand-name">RingTorrent</div>
-            <div class="brand-sub" id="brandSub">ring3labs · v1.4.0</div>
-          </div>
-        </div>
-
         <div class="add-actions">
           <button id="btnAddTorrent" class="btn btn-primary btn-add-main" title="Open .torrent file (Ctrl+O)">
             <svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -122,6 +97,12 @@
             <span class="nav-label" data-i18n="filterError">Errors</span>
             <span class="nav-count" data-count="error">0</span>
           </button>
+
+          <div class="nav-section-head">
+            <span data-i18n="categoriesLabel">Categories</span>
+            <button id="btnManageCatsSide" class="icon-btn-tiny" title="Manage categories">+</button>
+          </div>
+          <div id="catNavList" class="cat-nav-list"></div>
         </nav>
 
         <div class="sidebar-footer">
@@ -164,6 +145,16 @@
             </div>
 
             <div class="toolbar-right">
+              <button id="btnTurtle" class="btn btn-secondary btn-sm turtle-btn" title="Toggle alternative speed limits">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M3.5 12.5a6.5 6.5 0 0 1 13 0v1H3.5v-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 13.5v2M12.5 13.5v2M16.5 11.5h1.5M10 6v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span data-i18n="turtleShort">Alt</span>
+              </button>
+
+              <button id="btnCreateTorrent" class="btn btn-secondary btn-sm" title="Create .torrent file">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M5 3.5h6.5L15 7v9.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-12a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M10 9.5v5M7.5 12h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <span data-i18n="createShort">Create</span>
+              </button>
+
               <div class="cselect cselect-compact" id="sortSelectWrap" data-value="added_desc"></div>
 
               <div class="toolbar-group">
@@ -178,6 +169,12 @@
               </div>
             </div>
           </header>
+
+          <!-- Power Action Countdown Banner -->
+          <div id="powerBanner" class="power-banner hidden" role="alert">
+            <span id="powerBannerText">All downloads finished — shutting down in 60s</span>
+            <button id="btnCancelPower" class="btn btn-danger btn-sm" data-i18n="cancel">Cancel</button>
+          </div>
 
           <!-- Update Banner -->
           <div id="updateBanner" class="update-banner hidden" role="status">
@@ -224,8 +221,9 @@
             </div>
           </section>
 
-          <!-- Bottom Inspector Panel -->
+          <!-- Resizable Bottom Inspector Panel -->
           <section id="inspector" class="inspector hidden">
+            <div id="inspectorResizer" class="inspector-resizer" title="Drag to resize"></div>
             <div class="inspector-header">
               <div class="inspector-tabs">
                 <button class="tab-btn active" data-tab="overview" data-i18n="tabOverview">Overview</button>
@@ -257,7 +255,7 @@
               <span class="settings-divider"></span>
               <div>
                 <h2 class="settings-h" data-i18n="settingsTitle">Settings</h2>
-                <p class="settings-sub" data-i18n="settingsSub">All settings are saved automatically without installation</p>
+                <p class="settings-sub" data-i18n="settingsSub">Customize RingTorrent — changes apply after saving</p>
               </div>
             </div>
             <div class="settings-topbar-right">
@@ -277,6 +275,10 @@
                 <svg viewBox="0 0 20 20" fill="none"><path d="M10 3.5v10m0 0-3.5-3.5M10 13.5l3.5-3.5M4 16.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <span data-i18n="secDownloads">Downloads &amp; Speed</span>
               </button>
+              <button class="snav-item" data-sec="categories">
+                <svg viewBox="0 0 20 20" fill="none"><path d="M3.5 5.5A1.5 1.5 0 0 1 5 4h3.5l1.5 1.7h5A1.5 1.5 0 0 1 16.5 7.2v7.3a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5v-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                <span data-i18n="secCategories">Categories</span>
+              </button>
               <button class="snav-item" data-sec="network">
                 <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 10h13M10 3.5c2 2.1 2.8 4.2 2.8 6.5s-.8 4.4-2.8 6.5M10 3.5C8 5.6 7.2 7.7 7.2 10s.8 4.4 2.8 6.5" stroke="currentColor" stroke-width="1.4"/></svg>
                 <span data-i18n="secNetwork">Network &amp; Privacy</span>
@@ -293,11 +295,11 @@
             </nav>
 
             <div class="settings-content" id="settingsContent">
-              <!-- General Section -->
+              <!-- General -->
               <section class="s-section active" data-sec-pane="general">
                 <div class="s-section-head">
                   <h3 data-i18n="secGeneral">General</h3>
-                  <p data-i18n="secGeneralDesc">Appearance, language, and default storage folder.</p>
+                  <p data-i18n="secGeneralDesc">Appearance, accent color, language, and default storage folder.</p>
                 </div>
 
                 <div class="s-card">
@@ -315,6 +317,19 @@
                     </div>
                     <div class="cselect s-control" id="themeSelectWrap" data-value="auto"></div>
                   </div>
+                  <div class="s-row">
+                    <div class="s-row-info">
+                      <div class="s-row-title" data-i18n="accentLabel">Accent color</div>
+                      <div class="s-row-desc" data-i18n="accentDesc">Personalize buttons, progress bars, and highlights.</div>
+                    </div>
+                    <div class="accent-swatches" id="accentSwatches">
+                      <button type="button" class="swatch" data-accent="emerald" title="Emerald" style="--sw:#1ed6a4"></button>
+                      <button type="button" class="swatch" data-accent="cyan" title="Cyan" style="--sw:#22d3ee"></button>
+                      <button type="button" class="swatch" data-accent="violet" title="Violet" style="--sw:#a78bfa"></button>
+                      <button type="button" class="swatch" data-accent="amber" title="Amber" style="--sw:#f59e0b"></button>
+                      <button type="button" class="swatch" data-accent="rose" title="Rose" style="--sw:#fb7185"></button>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="s-card">
@@ -326,13 +341,23 @@
                     </div>
                   </div>
                 </div>
+
+                <div class="s-card">
+                  <div class="s-row">
+                    <div class="s-row-info">
+                      <div class="s-row-title" data-i18n="resetTitle">Reset settings</div>
+                      <div class="s-row-desc" data-i18n="resetDesc">Restore default preferences (keeps your torrents and files).</div>
+                    </div>
+                    <button id="btnResetSettings" class="btn btn-secondary btn-sm" data-i18n="resetBtn">Reset defaults</button>
+                  </div>
+                </div>
               </section>
 
-              <!-- Downloads & Speed Section -->
+              <!-- Downloads & Speed -->
               <section class="s-section" data-sec-pane="downloads">
                 <div class="s-section-head">
                   <h3 data-i18n="secDownloads">Downloads &amp; Speed</h3>
-                  <p data-i18n="secDownloadsDesc">Control bandwidth limits, concurrency, and seeding behavior.</p>
+                  <p data-i18n="secDownloadsDesc">Bandwidth limits, turtle mode, seeding limits, watch folder, and queue action.</p>
                 </div>
 
                 <div class="s-card s-grid-2">
@@ -345,6 +370,14 @@
                     <input id="setUlLimit" type="number" min="0" step="50" />
                   </div>
                   <div class="field">
+                    <label for="setTurtleDl" data-i18n="turtleDlLabel">Alt / Turtle download (KB/s)</label>
+                    <input id="setTurtleDl" type="number" min="0" step="50" />
+                  </div>
+                  <div class="field">
+                    <label for="setTurtleUl" data-i18n="turtleUlLabel">Alt / Turtle upload (KB/s)</label>
+                    <input id="setTurtleUl" type="number" min="0" step="20" />
+                  </div>
+                  <div class="field">
                     <label for="setMaxActive" data-i18n="maxActiveLabel">Max active downloads</label>
                     <input id="setMaxActive" type="number" min="1" max="100" />
                   </div>
@@ -354,18 +387,70 @@
                   </div>
                 </div>
 
+                <div class="s-card s-grid-2">
+                  <div class="field">
+                    <label for="setDefaultRatio" data-i18n="defaultRatioLabel">Default share ratio limit (0 = ∞)</label>
+                    <input id="setDefaultRatio" type="number" min="0" step="0.1" />
+                  </div>
+                  <div class="field">
+                    <label for="setDefaultSeedMin" data-i18n="defaultSeedMinLabel">Default seed time (min, 0 = ∞)</label>
+                    <input id="setDefaultSeedMin" type="number" min="0" step="10" />
+                  </div>
+                  <div class="span-2">
+                    <label class="switch-row">
+                      <div>
+                        <div class="s-row-title" data-i18n="stopOnComplete">Stop seeding after completion</div>
+                        <div class="s-row-desc" data-i18n="stopOnCompleteDesc">Automatically pause torrents once they reach 100%.</div>
+                      </div>
+                      <input type="checkbox" class="toggle" id="setStopOnComplete" />
+                    </label>
+                  </div>
+                </div>
+
                 <div class="s-card">
                   <label class="switch-row">
                     <div>
-                      <div class="s-row-title" data-i18n="stopOnComplete">Stop seeding after completion</div>
-                      <div class="s-row-desc" data-i18n="stopOnCompleteDesc">Automatically pause torrents once they reach 100%.</div>
+                      <div class="s-row-title" data-i18n="watchFolderTitle">Watch folder</div>
+                      <div class="s-row-desc" data-i18n="watchFolderDesc">Auto-add any .torrent file dropped into this folder.</div>
                     </div>
-                    <input type="checkbox" class="toggle" id="setStopOnComplete" />
+                    <input type="checkbox" class="toggle" id="setWatchEnabled" />
                   </label>
+                  <div class="path-row" style="margin-top:4px;">
+                    <input id="setWatchFolder" type="text" placeholder="C:\path\to\watch" />
+                    <button id="btnWatchBrowse" class="btn btn-secondary" data-i18n="browse">Browse…</button>
+                  </div>
+                </div>
+
+                <div class="s-card">
+                  <div class="s-row">
+                    <div class="s-row-info">
+                      <div class="s-row-title" data-i18n="afterQueueTitle">When all downloads finish</div>
+                      <div class="s-row-desc" data-i18n="afterQueueDesc">Optional cancelable action after the active queue completes.</div>
+                    </div>
+                    <div class="cselect s-control" id="powerSelectWrap" data-value="none"></div>
+                  </div>
                 </div>
               </section>
 
-              <!-- Network & Privacy Section -->
+              <!-- Categories -->
+              <section class="s-section" data-sec-pane="categories">
+                <div class="s-section-head">
+                  <h3 data-i18n="secCategories">Categories</h3>
+                  <p data-i18n="secCategoriesDesc">Organize downloads with tags and optional default folders per category.</p>
+                </div>
+
+                <div class="s-card">
+                  <div id="settingsCatsList" class="cats-editor"></div>
+                  <div class="cats-add-row">
+                    <input id="newCatName" type="text" placeholder="Category name (e.g. ISOs)" />
+                    <input id="newCatPath" type="text" placeholder="Optional save folder..." />
+                    <button id="btnNewCatBrowse" class="btn btn-secondary btn-sm" data-i18n="browse">Browse…</button>
+                    <button id="btnAddCat" class="btn btn-primary btn-sm" data-i18n="add">Add</button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Network & Privacy -->
               <section class="s-section" data-sec-pane="network">
                 <div class="s-section-head">
                   <h3 data-i18n="secNetwork">Network &amp; Privacy</h3>
@@ -414,11 +499,11 @@
                 </div>
               </section>
 
-              <!-- Windows Integration Section -->
+              <!-- Windows Integration -->
               <section class="s-section" data-sec-pane="windows">
                 <div class="s-section-head">
                   <h3 data-i18n="secWindows">Windows</h3>
-                  <p data-i18n="secWindowsDesc">File associations and local portable app storage.</p>
+                  <p data-i18n="secWindowsDesc">File &amp; link associations, system tray, notifications, and startup.</p>
                 </div>
 
                 <div class="s-card">
@@ -431,15 +516,53 @@
                   </div>
                   <div class="s-row">
                     <div class="s-row-info">
+                      <div class="s-row-title" id="assocMagnetTitle">Open <code>magnet:</code> links from browser</div>
+                      <div class="s-row-desc" data-i18n="assocMagnetSub">Handles magnet links directly in RingTorrent.</div>
+                    </div>
+                    <button id="btnAssociateMagnet" class="btn btn-secondary btn-sm">Link magnet:</button>
+                  </div>
+                  <div class="s-row">
+                    <div class="s-row-info">
                       <div class="s-row-title" data-i18n="dataFolder">Data folder</div>
                       <div class="s-row-desc" data-i18n="dataFolderDesc">Stores settings and resume data outside OneDrive to prevent locks.</div>
                     </div>
                     <button id="btnOpenDataDir" class="btn btn-secondary btn-sm" data-i18n="openFolder">Open folder</button>
                   </div>
                 </div>
+
+                <div class="s-card s-toggles">
+                  <label class="switch-row">
+                    <div>
+                      <div class="s-row-title" data-i18n="minTrayTitle">Minimize to system tray</div>
+                      <div class="s-row-desc" data-i18n="minTrayDesc">Hide to notification area instead of taskbar when minimized.</div>
+                    </div>
+                    <input type="checkbox" class="toggle" id="setMinTray" />
+                  </label>
+                  <label class="switch-row">
+                    <div>
+                      <div class="s-row-title" data-i18n="closeTrayTitle">Close button hides to tray</div>
+                      <div class="s-row-desc" data-i18n="closeTrayDesc">Keep downloading in background when closing the window.</div>
+                    </div>
+                    <input type="checkbox" class="toggle" id="setCloseTray" />
+                  </label>
+                  <label class="switch-row">
+                    <div>
+                      <div class="s-row-title" data-i18n="autostartTitle">Start with Windows</div>
+                      <div class="s-row-desc" data-i18n="autostartDesc">Launches silently in the system tray at login.</div>
+                    </div>
+                    <input type="checkbox" class="toggle" id="setAutostart" />
+                  </label>
+                  <label class="switch-row">
+                    <div>
+                      <div class="s-row-title" data-i18n="nativeNotifyTitle">Windows notifications</div>
+                      <div class="s-row-desc" data-i18n="nativeNotifyDesc">Notify outside the app when downloads finish or updates arrive.</div>
+                    </div>
+                    <input type="checkbox" class="toggle" id="setNativeNotify" />
+                  </label>
+                </div>
               </section>
 
-              <!-- Updates Section -->
+              <!-- Updates -->
               <section class="s-section" data-sec-pane="updates">
                 <div class="s-section-head">
                   <h3 data-i18n="secUpdates">Updates</h3>
@@ -449,7 +572,7 @@
                 <div class="s-card update-card">
                   <div class="update-head">
                     <div>
-                      <div class="assoc-title"><span data-i18n="updatesTitle">RingTorrent</span> <span id="appVersionBadge" class="ver-pill">v1.4.0</span></div>
+                      <div class="assoc-title"><span data-i18n="updatesTitle">RingTorrent</span> <span id="appVersionBadge" class="ver-pill">v2.0.0</span></div>
                       <div class="assoc-sub" id="updateStatusText" data-i18n="updateIdle">Ready to check for updates</div>
                     </div>
                     <div class="assoc-btns">
@@ -484,6 +607,9 @@
       </main>
     </div>
   </div>
+
+  <!-- Custom Right-Click Context Menu -->
+  <div id="ctxMenu" class="ctx-menu hidden" role="menu"></div>
 
   <!-- Drag & Drop Overlay -->
   <div id="dropOverlay" class="drop-overlay hidden">
@@ -523,13 +649,19 @@
       </div>
       <div class="modal-body">
         <div class="add-name" id="addTorrentName"></div>
-        <div class="field">
-          <label for="addSavePath" data-i18n="saveFolder">Save folder</label>
-          <div class="path-row">
-            <input id="addSavePath" type="text" />
-            <button id="btnAddBrowse" class="btn btn-secondary" data-i18n="browse">Browse…</button>
+        <div class="settings-grid" style="grid-template-columns: 1fr 180px;">
+          <div class="field">
+            <label for="addSavePath" data-i18n="saveFolder">Save folder</label>
+            <div class="path-row">
+              <input id="addSavePath" type="text" />
+              <button id="btnAddBrowse" class="btn btn-secondary" data-i18n="browse">Browse…</button>
+            </div>
+            <div class="field-hint" id="addDiskHint"></div>
           </div>
-          <div class="field-hint" id="addDiskHint"></div>
+          <div class="field">
+            <label data-i18n="categoryLabel">Category</label>
+            <div class="cselect" id="addCatWrap" data-value="" style="width:100%"></div>
+          </div>
         </div>
 
         <div class="files-box">
@@ -578,6 +710,10 @@
             <button id="btnMagnetBrowse" class="btn btn-secondary" data-i18n="browse">Browse…</button>
           </div>
         </div>
+        <div class="field">
+          <label data-i18n="categoryLabel">Category</label>
+          <div class="cselect" id="magnetCatWrap" data-value="" style="width:100%"></div>
+        </div>
         <div class="checks-row">
           <label class="switch-label"><input type="checkbox" class="chk" id="magnetStartNow" checked /><span data-i18n="startImmediately">Start immediately</span></label>
           <label class="switch-label"><input type="checkbox" class="chk" id="magnetSequential" /><span data-i18n="sequential">Sequential download</span></label>
@@ -586,6 +722,97 @@
       <div class="modal-foot">
         <button class="btn btn-secondary" data-close="magnetModal" data-i18n="cancel">Cancel</button>
         <button id="btnConfirmMagnet" class="btn btn-primary" data-i18n="add">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Create .torrent -->
+  <div id="createModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-lg">
+      <div class="modal-head">
+        <div>
+          <h3 data-i18n="createTitle">Create .torrent file</h3>
+          <p class="modal-sub" data-i18n="createSub">Share any local file or folder via BitTorrent</p>
+        </div>
+        <button class="icon-btn-tiny" data-close="createModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="createSourcePath" data-i18n="sourceLabel">Source file or folder</label>
+          <div class="path-row">
+            <input id="createSourcePath" type="text" />
+            <button id="btnCreatePickFile" class="btn btn-secondary btn-sm" data-i18n="pickFile">File…</button>
+            <button id="btnCreatePickFolder" class="btn btn-secondary btn-sm" data-i18n="pickFolder">Folder…</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="createOutPath" data-i18n="outputTorrentLabel">Output .torrent path</label>
+          <div class="path-row">
+            <input id="createOutPath" type="text" />
+            <button id="btnCreatePickOut" class="btn btn-secondary btn-sm" data-i18n="browse">Browse…</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="createTrackers" data-i18n="trackersLabel">Trackers (one URL per line)</label>
+          <textarea id="createTrackers" rows="3" placeholder="udp://tracker.opentrackr.org:1337/announce"></textarea>
+        </div>
+        <div class="settings-grid">
+          <div class="field">
+            <label data-i18n="pieceSizeLabel">Piece size</label>
+            <div class="cselect" id="pieceSizeWrap" data-value="0" style="width:100%"></div>
+          </div>
+          <div class="field">
+            <label for="createComment" data-i18n="commentLabel">Comment (optional)</label>
+            <input id="createComment" type="text" />
+          </div>
+        </div>
+        <div class="checks-row">
+          <label class="switch-label"><input type="checkbox" class="chk" id="createPrivate" /><span data-i18n="privateTorrent">Private torrent (disable DHT/PEX)</span></label>
+          <label class="switch-label"><input type="checkbox" class="chk" id="createSeedNow" checked /><span data-i18n="seedAfterCreate">Start seeding after creating</span></label>
+        </div>
+        <div id="createProgressWrap" class="progress-track hidden">
+          <div id="createProgressFill" class="progress-fill downloading" style="width:0%"></div>
+        </div>
+        <div id="createStatusText" class="field-hint"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" data-close="createModal" data-i18n="cancel">Cancel</button>
+        <button id="btnConfirmCreate" class="btn btn-primary" data-i18n="createBtn">Create .torrent</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Per-torrent Speed & Ratio Limits -->
+  <div id="limitsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <div>
+          <h3 data-i18n="limitsTitle">Torrent limits</h3>
+          <p class="modal-sub" id="limitsName"></p>
+        </div>
+        <button class="icon-btn-tiny" data-close="limitsModal">✕</button>
+      </div>
+      <div class="modal-body settings-grid">
+        <div class="field">
+          <label for="limDl" data-i18n="dlLimitLabel">Download limit (KB/s)</label>
+          <input id="limDl" type="number" min="0" step="50" />
+        </div>
+        <div class="field">
+          <label for="limUl" data-i18n="ulLimitLabel">Upload limit (KB/s)</label>
+          <input id="limUl" type="number" min="0" step="25" />
+        </div>
+        <div class="field">
+          <label for="limRatio" data-i18n="ratioLimitShort">Ratio limit (0 = ∞)</label>
+          <input id="limRatio" type="number" min="0" step="0.1" />
+        </div>
+        <div class="field">
+          <label for="limSeedMin" data-i18n="seedTimeShort">Seed min (0 = ∞)</label>
+          <input id="limSeedMin" type="number" min="0" step="10" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" data-close="limitsModal" data-i18n="cancel">Cancel</button>
+        <button id="btnSaveLimits" class="btn btn-primary" data-i18n="save">Save</button>
       </div>
     </div>
   </div>
@@ -613,6 +840,7 @@
 
   <div id="toastStack" class="toast-stack" aria-live="polite"></div>
 
+  <script src="features.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

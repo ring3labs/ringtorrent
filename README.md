@@ -27,22 +27,21 @@
 
 ## Features
 
-- **1-click portable `.exe`** — powered by the built-in Microsoft Edge WebView2 runtime (~18 MB, no Electron bloat, no installer).
-- **Solid BitTorrent engine** — uses [libtorrent](https://www.libtorrent.org/) (the same C++ engine behind qBittorrent and Deluge) with full DHT, PEX, LSD, UPnP/NAT-PMP, and protocol encryption.
-- **Zero ads, zero paid tiers** — free and open source under MIT.
-- **Full `.torrent` & `magnet:` support** — drag-and-drop onto the window, file picker, clipboard auto-fill for magnet links, and selective file download before or during transfer.
-- **Live telemetry & inspector** — real-time speed graph (`↓` / `↑`), piece progress map, trackers, peers, sequential download mode, speed limits, and force recheck.
-- **Windows integration** — registers in Windows 11 *Open With* and *Default Apps* without admin rights, and brings the existing window to the front when you open another `.torrent` file.
-- **Auto-updates via GitHub Releases** — checks `ring3labs/ringtorrent` on startup (optional) with one-click download, `MZ` + `SHA-256` verification, and safe replacement with `.bak` rollback.
-- **English & Russian UI** — English by default, switchable anytime in Settings.
-- **Auto / Dark / Light themes** — follows your Windows system theme (including the matching **Triple Ring** window icon and titlebar), or override manually in Settings.
-- **Safe with OneDrive** — config and fastresume state live in `%LOCALAPPDATA%\RingTorrent` to avoid cloud-sync file locks.
+- **1-click portable `.exe`** — powered by Windows' built-in Microsoft Edge WebView2 runtime (~20 MB, no Electron bloat, no installer).
+- **Custom frameless UI** — custom rounded titlebar, custom dropdowns, toggles, checkboxes, right-click context menu, resizable inspector panel, collapsible folder trees, and 5 accent colors (`Emerald`, `Cyan`, `Violet`, `Amber`, `Rose`).
+- **Auto / Dark / Light themes** — follows your Windows system theme including the matching **Triple Ring** window/tray icon and titlebar.
+- **English & Russian UI** — English by default, instant live switch in Settings.
+- **Full BitTorrent engine ([libtorrent](https://www.libtorrent.org/))** — DHT, PEX, LSD, UPnP/NAT-PMP, encryption, `.torrent` & `magnet:` support, drag-and-drop, selective file trees (virtual `.pad/` files hidden cleanly), and sequential download mode.
+- **Power controls** — create your own `.torrent` files, add/remove trackers & force reannounce, per-torrent speed/ratio/seed-time limits, move storage, categories with custom folders, Alt/Turtle speed mode, watch folder auto-add, and cancelable sleep/shutdown after queue completion.
+- **Windows integration** — `.torrent` & `magnet:` protocol associations (no admin rights), system tray (`pystray`) with quick menu, native notifications, optional autostart with Windows, window geometry memory, and automatic bring-to-front on open.
+- **Auto-updates via GitHub Releases** — checks `ring3labs/ringtorrent` on startup and every 6 hours, with banner notification, SHA-256 verification, `.bak` backup, and clean PyInstaller self-restart.
+- **Safe with OneDrive** — settings and fastresume state live in `%LOCALAPPDATA%\RingTorrent`.
 
 ## Download
 
 Grab the latest standalone `RingTorrent.exe` from [GitHub Releases](https://github.com/ring3labs/ringtorrent/releases/latest) and run it directly — no installation needed.
 
-> **Note:** `RingTorrent.exe` is currently unsigned, so Windows SmartScreen may show a warning on first run. You can also build it yourself from source in under a minute using `build.ps1`.
+> **Note:** `RingTorrent.exe` is currently unsigned, so Windows SmartScreen may prompt on first run. You can also build it yourself from source using `build.ps1`.
 
 ## Keyboard Shortcuts
 
@@ -52,11 +51,9 @@ Grab the latest standalone `RingTorrent.exe` from [GitHub Releases](https://gith
 | `Ctrl+M` | Add `magnet:` link |
 | `Space` | Pause / resume selected torrent |
 | `Delete` | Remove selected torrent |
-| `Esc` | Close modal or hide inspector panel |
+| `Esc` | Close menus, modals, Settings, or inspector |
 
 ## Build from Source
-
-Requirements: Windows 10/11, Python 3.11, and Microsoft Edge WebView2 (pre-installed on Windows 11).
 
 ```powershell
 git clone https://github.com/ring3labs/ringtorrent.git
@@ -64,25 +61,20 @@ cd ringtorrent
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-This creates a standalone `RingTorrent.exe` in the project directory (while keeping the Python venv and PyInstaller cache in `%LOCALAPPDATA%\RingTorrentBuild`).
-
 ## Releasing a New Version
 
 1. Bump `APP_VERSION` in `updater.py`.
-2. Commit and push a version tag:
-   ```bash
-   git tag v1.2.0
-   git push origin v1.2.0
-   ```
-3. GitHub Actions (`.github/workflows/release.yml`) automatically builds `RingTorrent.exe`, generates `RingTorrent.exe.sha256`, and publishes the release. Installed clients pick it up automatically via **Settings → Updates**.
+2. Push a tag (`git tag v2.x.x && git push origin v2.x.x`).
+3. GitHub Actions (`.github/workflows/release.yml`) builds `RingTorrent.exe`, generates `RingTorrent.exe.sha256`, and publishes the release.
 
 ## Project Structure
 
-- `app.py` — desktop shell (`pywebview`), native dialogs, single-instance IPC, Windows file association, foreground focus
-- `engine.py` — `libtorrent` session wrapper, fastresume persistence, selective priorities
-- `updater.py` — GitHub Releases & JSON manifest auto-updater with SHA-256 verification
-- `ui/` — vanilla HTML/CSS/JS dark interface with live canvas sparkline and EN/RU i18n
-- `make_icon.py` — anti-aliased multi-size `.ico` and `.png` generator
+- `app.py` — desktop shell (`pywebview`), IPC, JS API bridge, tray, and lifecycle
+- `win_integration.py` — Windows registry associations, autostart, DWM chrome, geometry, power actions, and system tray
+- `engine.py` — `libtorrent` session wrapper, watch folder, torrent creator, limits, categories, storage move
+- `updater.py` — GitHub Releases & JSON manifest auto-updater with SHA-256 check and clean `--onefile` restart
+- `ui/` — vanilla HTML/CSS/JS interface (`index.html`, `styles.css`, `features.js`, `app.js`)
+- `make_icon.py` — anti-aliased Dark & Light **Triple Ring** icon generator
 - `build.ps1` — repeatable PyInstaller single-file build script
 
 ## License

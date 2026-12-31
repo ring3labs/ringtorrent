@@ -44,6 +44,7 @@ jobs:
             --collect-all webview `
             --collect-all pythonnet `
             --collect-all clr_loader `
+            --collect-all pystray `
             app.py
 
       - name: Compute SHA-256 checksum

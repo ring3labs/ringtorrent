@@ -15,425 +15,135 @@ import webview
 
 from engine import TorrentEngine, get_free_space
 from updater import APP_VERSION, DEFAULT_UPDATE_REPO, UpdateManager
+from win_integration import (
+    TrayController,
+    abort_shutdown,
+    apply_native_theme_chrome,
+    associate_magnet_protocol,
+    associate_torrent_ext,
+    bring_window_to_front,
+    clamp_window_position,
+    execute_power_action,
+    get_window_rect_safe,
+    get_windows_system_theme,
+    is_autostart_enabled,
+    is_magnet_associated,
+    is_torrent_associated,
+    resolve_theme,
+    resource_path,
+    set_autostart,
+)
 
 SINGLE_INSTANCE_PORT = 47831
-APP_PROG_ID = "Ring3Labs.RingTorrent.TorrentFile"
-
-
-def resource_path(rel: str) -> Path:
-    base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
-    return base / rel
-
-
-def _launch_command_str() -> str:
-    if getattr(sys, "frozen", False):
-        return f'"{sys.executable}" "%1"'
-    script = str(Path(__file__).resolve())
-    return f'"{sys.executable}" "{script}" "%1"'
-
-
-def is_torrent_associated() -> bool:
-    if os.name != "nt":
-        return False
-    try:
-        import winreg
-
-        exe_name = Path(sys.executable).name if getattr(sys, "frozen", False) else "RingTorrent.exe"
-        expected_cmd = _launch_command_str()
-
-        with winreg.OpenKey(
-            winreg.HKEY_CURRENT_USER, r"Software\Classes\.torrent"
-        ) as key:
-            val, _ = winreg.QueryValueEx(key, "")
-            if val != APP_PROG_ID:
-                return False
-
-        with winreg.OpenKey(
-            winreg.HKEY_CURRENT_USER,
-            rf"Software\Classes\Applications\{exe_name}\shell\open\command",
-        ) as key:
-            cmd, _ = winreg.QueryValueEx(key, "")
-            if cmd != expected_cmd:
-                return False
-
-        with winreg.OpenKey(
-            winreg.HKEY_CURRENT_USER, r"Software\RegisteredApplications"
-        ) as key:
-            winreg.QueryValueEx(key, "RingTorrent")
-
-        return True
-    except Exception:
-        return False
-
-
-def associate_torrent_ext() -> dict[str, Any]:
-    if os.name != "nt":
-        return {"error": "Доступно только в Windows"}
-    try:
-        import ctypes
-        import winreg
-
-        exe_name = Path(sys.executable).name if getattr(sys, "frozen", False) else "RingTorrent.exe"
-        icon_target = sys.executable if getattr(sys, "frozen", False) else str(
-            resource_path("assets/ringtorrent.ico")
-        )
-        cmd_str = _launch_command_str()
-
-        # 1. File extension & OpenWithProgids
-        with winreg.CreateKey(
-            winreg.HKEY_CURRENT_USER, r"Software\Classes\.torrent"
-        ) as key:
-            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, APP_PROG_ID)
-            winreg.SetValueEx(
-                key, "Content Type", 0, winreg.REG_SZ, "application/x-bittorrent"
-            )
-
-        with winreg.CreateKey(
-            winreg.HKEY_CURRENT_USER, r"Software\Classes\.torrent\OpenWithProgids"
-        ) as key:
-            winreg.SetValueEx(key, APP_PROG_ID, 0, winreg.REG_SZ, "")
-
-        # 2. ProgID definition
-        with winreg.CreateKey(
-            winreg.HKEY_CURRENT_USER, rf"Software\Classes\{APP_PROG_ID}"
-        ) as key:
-            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, "RingTorrent (.torrent)")
-            winreg.SetValueEx(key, "FriendlyTypeName", 0, winreg.REG_SZ, "Торрент-файл RingTorrent")
-
-        with winreg.CreateKey(
-            winreg.HKEY_CURRENT_USER,
-            rf"Software\Classes\{APP_PROG_ID}\DefaultIcon",
-        ) as key:
-            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, f'"{icon_target}",0')
-
-        with winreg.CreateKey(
-            winreg.HKEY_CURRENT_USER,
-            rf"Software\Classes\{APP_PROG_ID}\shell\open\command",
-        ) as key:
-            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, cmd_str)
-
-        # 3. Applications registration (makes RingTorrent appear in Windows 11 "Open With")
-        app_key_path = rf"Software\Classes\Applications\{exe_name}"
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, app_key_path) as key:
-            winreg.SetValueEx(key, "FriendlyAppName", 0, winreg.REG_SZ, "RingTorrent")
-
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"{app_key_path}\DefaultIcon") as key:
-            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, f'"{icon_target}",0')
-
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"{app_key_path}\SupportedTypes") as key:
-            winreg.SetValueEx(key, ".torrent", 0, winreg.REG_SZ, "")
-
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"{app_key_path}\shell\open\command") as key:
-            winreg.SetValueEx(key, "", 0, winreg.REG_SZ, cmd_str)
-
-        # 4. Windows Default Apps Capabilities registration
-        cap_path = r"Software\Ring3Labs\RingTorrent\Capabilities"
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, cap_path) as key:
-            winreg.SetValueEx(key, "ApplicationName", 0, winreg.REG_SZ, "RingTorrent")
-            winreg.SetValueEx(
-                key,
-                "ApplicationDescription",
-                0,
-                winreg.REG_SZ,
-                "Бесплатный лёгкий BitTorrent-клиент от ring3labs",
-            )
-            winreg.SetValueEx(key, "ApplicationIcon", 0, winreg.REG_SZ, f'"{icon_target}",0')
-
-        with winreg.CreateKey(winreg.HKEY_CURRENT_USER, rf"{cap_path}\FileAssociations") as key:
-            winreg.SetValueEx(key, ".torrent", 0, winreg.REG_SZ, APP_PROG_ID)
-
-        with winreg.CreateKey(
-            winreg.HKEY_CURRENT_USER, r"Software\RegisteredApplications"
-        ) as key:
-            winreg.SetValueEx(key, "RingTorrent", 0, winreg.REG_SZ, cap_path)
-
-        # Notify Windows Shell to refresh file associations
-        ctypes.windll.shell32.SHChangeNotify(0x08000000, 0x0000, None, None)
-        return {"ok": True}
-    except Exception as exc:
-        return {"error": f"Не удалось привязать .torrent: {exc}"}
-
-
-def get_windows_system_theme() -> str:
-    """Return 'light' or 'dark' based on Windows app theme preference."""
-    if os.name != "nt":
-        return "dark"
-    try:
-        import winreg
-
-        with winreg.OpenKey(
-            winreg.HKEY_CURRENT_USER,
-            r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize",
-        ) as key:
-            val, _ = winreg.QueryValueEx(key, "AppsUseLightTheme")
-            return "light" if int(val) == 1 else "dark"
-    except Exception:
-        return "dark"
-
-
-def resolve_theme(pref: str) -> str:
-    p = (pref or "auto").lower()
-    if p in ("light", "dark"):
-        return p
-    return get_windows_system_theme()
-
-
-def _find_window_hwnd(title: str = "RingTorrent") -> int:
-    import ctypes
-    from ctypes import wintypes
-
-    user32 = ctypes.windll.user32
-    user32.IsWindowVisible.argtypes = [wintypes.HWND]
-    user32.IsWindowVisible.restype = wintypes.BOOL
-    user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
-    user32.GetWindowThreadProcessId.restype = wintypes.DWORD
-    user32.GetWindowTextLengthW.argtypes = [wintypes.HWND]
-    user32.GetWindowTextLengthW.restype = ctypes.c_int
-    user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
-    user32.GetWindowTextW.restype = ctypes.c_int
-    user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
-    user32.FindWindowW.restype = wintypes.HWND
-
-    target_hwnd = 0
-    my_pid = os.getpid()
-    WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
-
-    def _enum_cb(hwnd: int, _lparam: int) -> bool:
-        nonlocal target_hwnd
-        if not user32.IsWindowVisible(hwnd):
-            return True
-        pid = wintypes.DWORD()
-        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-        if pid.value != my_pid:
-            return True
-        length = user32.GetWindowTextLengthW(hwnd)
-        if length > 0:
-            buf = ctypes.create_unicode_buffer(length + 1)
-            user32.GetWindowTextW(hwnd, buf, length + 1)
-            if title.lower() in buf.value.lower():
-                target_hwnd = int(hwnd)
-                return False
-        return True
-
-    user32.EnumWindows(WNDENUMPROC(_enum_cb), 0)
-    if not target_hwnd:
-        found = user32.FindWindowW(None, title)
-        target_hwnd = int(found) if found else 0
-    return target_hwnd
-
-
-def apply_native_theme_chrome(resolved_theme: str, title: str = "RingTorrent") -> None:
-    """Update Windows 11 titlebar dark/light mode and window/taskbar icon live."""
-    if os.name != "nt":
-        return
-    try:
-        import ctypes
-        from ctypes import wintypes
-
-        hwnd = _find_window_hwnd(title)
-        if not hwnd:
-            return
-
-        dark_val = ctypes.c_int(0 if resolved_theme == "light" else 1)
-        try:
-            dwmapi = ctypes.windll.dwmapi
-            dwmapi.DwmSetWindowAttribute.argtypes = [
-                wintypes.HWND, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint
-            ]
-            # DWMWA_USE_IMMERSIVE_DARK_MODE = 20
-            dwmapi.DwmSetWindowAttribute(
-                wintypes.HWND(hwnd), 20, ctypes.byref(dark_val), ctypes.sizeof(dark_val)
-            )
-            # DWMWA_WINDOW_CORNER_PREFERENCE = 33 -> DWMWCP_ROUND = 2 (Windows 11 rounded corners)
-            corner_pref = ctypes.c_int(2)
-            dwmapi.DwmSetWindowAttribute(
-                wintypes.HWND(hwnd), 33, ctypes.byref(corner_pref), ctypes.sizeof(corner_pref)
-            )
-        except Exception:
-            pass
-
-        ico_name = "ringtorrent_light.ico" if resolved_theme == "light" else "ringtorrent_dark.ico"
-        ico_path = resource_path(f"assets/{ico_name}")
-        if not ico_path.exists():
-            return
-
-        user32 = ctypes.windll.user32
-        user32.LoadImageW.argtypes = [
-            wintypes.HINSTANCE, wintypes.LPCWSTR, ctypes.c_uint,
-            ctypes.c_int, ctypes.c_int, ctypes.c_uint,
-        ]
-        user32.LoadImageW.restype = wintypes.HANDLE
-        user32.SendMessageW.argtypes = [
-            wintypes.HWND, ctypes.c_uint, wintypes.WPARAM, wintypes.LPARAM
-        ]
-        user32.SendMessageW.restype = wintypes.LPARAM
-
-        h_small = user32.LoadImageW(None, str(ico_path), 1, 16, 16, 0x0010)
-        h_big = user32.LoadImageW(None, str(ico_path), 1, 32, 32, 0x0010)
-        if h_small:
-            user32.SendMessageW(wintypes.HWND(hwnd), 0x0080, 0, h_small)
-        if h_big:
-            user32.SendMessageW(wintypes.HWND(hwnd), 0x0080, 1, h_big)
-    except Exception:
-        pass
-
-
-def bring_window_to_front(window: webview.Window | None, title: str = "RingTorrent") -> None:
-    """Reliably restore and focus our window on Windows 10/11."""
-    if window is not None:
-        try:
-            window.restore()
-        except Exception:
-            pass
-        try:
-            window.show()
-        except Exception:
-            pass
-        try:
-            window.on_top = True
-            window.on_top = False
-        except Exception:
-            pass
-
-    if os.name != "nt":
-        return
-
-    try:
-        import ctypes
-        from ctypes import wintypes
-
-        user32 = ctypes.windll.user32
-        kernel32 = ctypes.windll.kernel32
-
-        # Proper 64-bit HWND signatures so -1/-2 and >32-bit handles never truncate
-        user32.IsWindowVisible.argtypes = [wintypes.HWND]
-        user32.IsWindowVisible.restype = wintypes.BOOL
-        user32.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
-        user32.GetWindowThreadProcessId.restype = wintypes.DWORD
-        user32.GetWindowTextLengthW.argtypes = [wintypes.HWND]
-        user32.GetWindowTextLengthW.restype = ctypes.c_int
-        user32.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
-        user32.GetWindowTextW.restype = ctypes.c_int
-        user32.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
-        user32.FindWindowW.restype = wintypes.HWND
-        user32.IsIconic.argtypes = [wintypes.HWND]
-        user32.IsIconic.restype = wintypes.BOOL
-        user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
-        user32.ShowWindow.restype = wintypes.BOOL
-        user32.GetForegroundWindow.argtypes = []
-        user32.GetForegroundWindow.restype = wintypes.HWND
-        user32.AttachThreadInput.argtypes = [wintypes.DWORD, wintypes.DWORD, wintypes.BOOL]
-        user32.AttachThreadInput.restype = wintypes.BOOL
-        user32.SetWindowPos.argtypes = [
-            wintypes.HWND, wintypes.HWND,
-            ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
-            ctypes.c_uint,
-        ]
-        user32.SetWindowPos.restype = wintypes.BOOL
-        user32.BringWindowToTop.argtypes = [wintypes.HWND]
-        user32.BringWindowToTop.restype = wintypes.BOOL
-        user32.SetForegroundWindow.argtypes = [wintypes.HWND]
-        user32.SetForegroundWindow.restype = wintypes.BOOL
-        user32.SetActiveWindow.argtypes = [wintypes.HWND]
-        user32.SetActiveWindow.restype = wintypes.HWND
-
-        target_hwnd = None
-        my_pid = os.getpid()
-        WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, wintypes.HWND, wintypes.LPARAM)
-
-        def _enum_cb(hwnd: int, _lparam: int) -> bool:
-            nonlocal target_hwnd
-            if not user32.IsWindowVisible(hwnd):
-                return True
-            pid = wintypes.DWORD()
-            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-            if pid.value != my_pid:
-                return True
-            length = user32.GetWindowTextLengthW(hwnd)
-            if length > 0:
-                buf = ctypes.create_unicode_buffer(length + 1)
-                user32.GetWindowTextW(hwnd, buf, length + 1)
-                if title.lower() in buf.value.lower():
-                    target_hwnd = hwnd
-                    return False
-            return True
-
-        user32.EnumWindows(WNDENUMPROC(_enum_cb), 0)
-        if not target_hwnd:
-            target_hwnd = user32.FindWindowW(None, title)
-        if not target_hwnd:
-            return
-
-        SW_RESTORE = 9
-        SW_SHOW = 5
-        HWND_TOPMOST = wintypes.HWND(-1)
-        HWND_NOTOPMOST = wintypes.HWND(-2)
-        SWP_NOMOVE = 0x0002
-        SWP_NOSIZE = 0x0001
-        SWP_SHOWWINDOW = 0x0040
-
-        if user32.IsIconic(target_hwnd):
-            user32.ShowWindow(target_hwnd, SW_RESTORE)
-        else:
-            user32.ShowWindow(target_hwnd, SW_SHOW)
-
-        fg_hwnd = user32.GetForegroundWindow()
-        fg_tid = user32.GetWindowThreadProcessId(fg_hwnd, None) if fg_hwnd else 0
-        my_tid = kernel32.GetCurrentThreadId()
-        attached = False
-        if fg_tid and fg_tid != my_tid:
-            attached = bool(user32.AttachThreadInput(my_tid, fg_tid, True))
-        try:
-            user32.SetWindowPos(
-                target_hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW
-            )
-            user32.SetWindowPos(
-                target_hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW
-            )
-            user32.BringWindowToTop(target_hwnd)
-            user32.SetForegroundWindow(target_hwnd)
-            user32.SetActiveWindow(target_hwnd)
-        finally:
-            if attached:
-                user32.AttachThreadInput(my_tid, fg_tid, False)
-    except Exception:
-        pass
 
 
 def try_forward_to_existing_instance(args: list[str]) -> bool:
-    """If RingTorrent is already running, hand off foreground permission, forward args, and exit."""
     payload = json.dumps({"args": args}, ensure_ascii=False).encode("utf-8")
     try:
         if os.name == "nt":
             try:
                 import ctypes
-                ctypes.windll.user32.AllowSetForegroundWindow(-1)  # ASFW_ANY
+
+                ctypes.windll.user32.AllowSetForegroundWindow(-1)
             except Exception:
                 pass
         with socket.create_connection(("127.0.0.1", SINGLE_INSTANCE_PORT), timeout=0.6) as sock:
             sock.sendall(payload)
-            ack = sock.recv(16)
-            return ack == b"OK"
+            return sock.recv(16) == b"OK"
     except Exception:
         return False
 
 
 class RingTorrentAPI:
-    def __init__(self, engine: TorrentEngine, updater: UpdateManager, initial_args: list[str]) -> None:
+    def __init__(
+        self,
+        engine: TorrentEngine,
+        updater: UpdateManager,
+        tray: TrayController,
+        initial_args: list[str],
+    ) -> None:
         self._engine = engine
         self._updater = updater
+        self._tray = tray
         self._window: webview.Window | None = None
         self._pending_opens: list[dict[str, Any]] = []
         self._lock = threading.Lock()
+        self._quitting = False
+        self._is_maximized = False
+        self._power_timer: threading.Timer | None = None
+        self._power_state: dict[str, Any] = {"action": "none", "deadline": 0}
         for arg in initial_args:
-            self._queue_cli_arg(arg, push_live=False)
+            if arg.strip() != "--minimized":
+                self._queue_cli_arg(arg, push_live=False)
 
     def attach_window(self, window: webview.Window) -> None:
         self._window = window
 
+    def is_quitting(self) -> bool:
+        return self._quitting
+
+    def _emit_js(self, expr: str) -> None:
+        if self._window is None:
+            return
+        try:
+            self._window.evaluate_js(expr)
+        except Exception:
+            pass
+
+    def notify_native(self, title: str, message: str) -> dict[str, Any]:
+        if self._engine.get_settings().get("native_notifications", True):
+            self._tray.notify(title, message)
+        return {"ok": True}
+
+    def on_engine_event(self, kind: str, payload: dict[str, Any]) -> None:
+        if kind == "torrent_finished":
+            name = payload.get("name", "Torrent")
+            if self._engine.get_settings().get("native_notifications", True):
+                self._tray.notify("RingTorrent — Download Complete", name)
+        elif kind == "watch_added":
+            name = payload.get("name", "Torrent")
+            if self._engine.get_settings().get("native_notifications", True):
+                self._tray.notify("RingTorrent — Watch Folder", f"Added: {name}")
+        elif kind == "queue_completed":
+            action = str(payload.get("action") or "none")
+            if action == "notify":
+                self._tray.notify("RingTorrent", "All downloads completed.")
+            elif action in ("sleep", "shutdown"):
+                import time
+
+                delay = 60 if action == "shutdown" else 20
+                deadline = int(time.time()) + delay
+                self._power_state = {"action": action, "deadline": deadline}
+                self._tray.notify(
+                    "RingTorrent",
+                    f"All downloads finished — {action} in {delay}s (open app to cancel).",
+                )
+                js = json.dumps(self._power_state)
+                self._emit_js(f"window.__ringTorrentPowerEvent && window.__ringTorrentPowerEvent({js});")
+                if self._power_timer:
+                    self._power_timer.cancel()
+                self._power_timer = threading.Timer(delay, lambda: self._run_power(action))
+                self._power_timer.daemon = True
+                self._power_timer.start()
+
+    def _run_power(self, action: str) -> None:
+        self._power_state = {"action": "none", "deadline": 0}
+        execute_power_action(action)
+
+    def cancel_power_action(self) -> dict[str, Any]:
+        if self._power_timer:
+            self._power_timer.cancel()
+            self._power_timer = None
+        self._power_state = {"action": "none", "deadline": 0}
+        abort_shutdown()
+        return {"ok": True}
+
+    def get_power_state(self) -> dict[str, Any]:
+        return dict(self._power_state)
+
     def _build_payload_for_arg(self, arg: str) -> dict[str, Any] | None:
         s = (arg or "").strip()
-        if not s:
+        if not s or s == "--minimized":
             return None
         if s.lower().startswith("magnet:?"):
             return {"type": "magnet", "uri": s}
@@ -447,25 +157,35 @@ class RingTorrentAPI:
         if not payload:
             return
         if push_live and self._window is not None:
-            try:
-                js_data = json.dumps(payload, ensure_ascii=False)
-                self._window.evaluate_js(
-                    f"window.__ringTorrentOpenPayload && window.__ringTorrentOpenPayload({js_data});"
-                )
-                bring_window_to_front(self._window)
-                return
-            except Exception:
-                pass
+            js_data = json.dumps(payload, ensure_ascii=False)
+            self._emit_js(f"window.__ringTorrentOpenPayload && window.__ringTorrentOpenPayload({js_data});")
+            bring_window_to_front(self._window)
+            return
         with self._lock:
             self._pending_opens.append(payload)
 
     def handle_forwarded_args(self, args: list[str]) -> None:
-        if args:
-            for arg in args:
+        for arg in args:
+            if arg.strip() != "--minimized":
                 self._queue_cli_arg(arg, push_live=True)
         bring_window_to_front(self._window)
 
-    # ---- JS-callable methods ----
+    def save_geometry(self) -> None:
+        rect = get_window_rect_safe("RingTorrent")
+        if rect:
+            self._engine.save_window_geometry(rect)
+
+    def request_quit(self) -> None:
+        self._quitting = True
+        self.save_geometry()
+        self._tray.stop()
+        if self._window is not None:
+            try:
+                self._window.destroy()
+            except Exception:
+                pass
+
+    # ---- JS API: core ----
     def consume_pending_opens(self) -> list[dict[str, Any]]:
         with self._lock:
             out = list(self._pending_opens)
@@ -475,58 +195,93 @@ class RingTorrentAPI:
         return out
 
     def get_snapshot(self) -> dict[str, Any]:
-        return self._engine.get_snapshot()
+        snap = self._engine.get_snapshot()
+        st = snap.get("stats", {})
+        dl = st.get("dl_speed", 0) / 1024.0
+        ul = st.get("ul_speed", 0) / 1024.0
+        if dl > 0 or ul > 0:
+            self._tray.update_tooltip(f"RingTorrent — ↓ {dl:.0f} KB/s · ↑ {ul:.0f} KB/s")
+        else:
+            self._tray.update_tooltip("RingTorrent")
+        return snap
 
     def get_torrent_details(self, ih: str) -> dict[str, Any] | None:
         return self._engine.get_torrent_details(ih)
 
     def get_settings(self) -> dict[str, Any]:
-        return self._engine.get_settings()
+        s = self._engine.get_settings()
+        s["start_with_windows"] = is_autostart_enabled()
+        return s
 
     def save_settings(self, payload: dict[str, Any]) -> dict[str, Any]:
         try:
+            if "start_with_windows" in payload:
+                set_autostart(bool(payload["start_with_windows"]))
             saved = self._engine.update_settings(payload)
+            saved["start_with_windows"] = is_autostart_enabled()
             return {"ok": True, "settings": saved}
         except Exception as exc:
             return {"error": str(exc)}
 
+    def reset_settings(self) -> dict[str, Any]:
+        try:
+            set_autostart(False)
+            saved = self._engine.reset_settings()
+            return {"ok": True, "settings": saved}
+        except Exception as exc:
+            return {"error": str(exc)}
+
+    def toggle_turtle(self) -> dict[str, Any]:
+        return self._engine.toggle_turtle()
+
     def get_free_space(self, path_str: str) -> int:
         return get_free_space(path_str)
 
+    # ---- JS API: file dialogs ----
     def pick_and_inspect_torrent(self) -> dict[str, Any] | None:
         if not self._window:
             return None
-        dialog_type = getattr(getattr(webview, "FileDialog", None), "OPEN", webview.OPEN_DIALOG)
-        result = self._window.create_file_dialog(
-            dialog_type,
-            allow_multiple=False,
-            file_types=("Torrent files (*.torrent)", "All files (*.*)"),
-        )
-        if not result:
+        dt = getattr(getattr(webview, "FileDialog", None), "OPEN", webview.OPEN_DIALOG)
+        res = self._window.create_file_dialog(dt, allow_multiple=False, file_types=("Torrent files (*.torrent)", "All files (*.*)"))
+        if not res:
             return None
-        path = result[0] if isinstance(result, (list, tuple)) else str(result)
-        return self._engine.inspect_torrent_file(path)
+        return self._engine.inspect_torrent_file(res[0] if isinstance(res, (list, tuple)) else str(res))
 
     def inspect_torrent_bytes(self, filename: str, content_b64: str) -> dict[str, Any]:
         try:
-            raw = base64.b64decode(content_b64)
+            return self._engine.inspect_torrent_bytes(filename, base64.b64decode(content_b64))
         except Exception as exc:
-            return {"error": f"Ошибка декодирования файла: {exc}"}
-        return self._engine.inspect_torrent_bytes(filename, raw)
+            return {"error": str(exc)}
 
     def pick_folder(self, initial_dir: str = "") -> str | None:
         if not self._window:
             return None
-        start_dir = initial_dir if (initial_dir and Path(initial_dir).exists()) else ""
-        dialog_type = getattr(getattr(webview, "FileDialog", None), "FOLDER", webview.FOLDER_DIALOG)
-        result = self._window.create_file_dialog(
-            dialog_type,
-            directory=start_dir,
-        )
-        if not result:
+        dt = getattr(getattr(webview, "FileDialog", None), "FOLDER", webview.FOLDER_DIALOG)
+        start = initial_dir if (initial_dir and Path(initial_dir).exists()) else ""
+        res = self._window.create_file_dialog(dt, directory=start)
+        if not res:
             return None
-        return result[0] if isinstance(result, (list, tuple)) else str(result)
+        return res[0] if isinstance(res, (list, tuple)) else str(res)
 
+    def pick_any_file(self) -> str | None:
+        if not self._window:
+            return None
+        dt = getattr(getattr(webview, "FileDialog", None), "OPEN", webview.OPEN_DIALOG)
+        res = self._window.create_file_dialog(dt, allow_multiple=False)
+        if not res:
+            return None
+        return res[0] if isinstance(res, (list, tuple)) else str(res)
+
+    def pick_save_torrent_path(self, default_name: str = "output.torrent") -> str | None:
+        if not self._window:
+            return None
+        dt = getattr(getattr(webview, "FileDialog", None), "SAVE", getattr(webview, "SAVE_DIALOG", webview.OPEN_DIALOG))
+        res = self._window.create_file_dialog(dt, save_filename=default_name, file_types=("Torrent files (*.torrent)",))
+        if not res:
+            return None
+        return res[0] if isinstance(res, (list, tuple)) else str(res)
+
+    # ---- JS API: torrents ----
     def add_torrent(self, payload: dict[str, Any]) -> dict[str, Any]:
         return self._engine.add_torrent(
             token=str(payload.get("token", "")),
@@ -534,6 +289,7 @@ class RingTorrentAPI:
             selected_indices=payload.get("selected_indices"),
             start_now=bool(payload.get("start_now", True)),
             sequential=bool(payload.get("sequential", False)),
+            category=str(payload.get("category", "")),
         )
 
     def add_magnet(self, payload: dict[str, Any]) -> dict[str, Any]:
@@ -542,7 +298,24 @@ class RingTorrentAPI:
             save_path=str(payload.get("save_path", "")),
             start_now=bool(payload.get("start_now", True)),
             sequential=bool(payload.get("sequential", False)),
+            category=str(payload.get("category", "")),
         )
+
+    def create_torrent(self, payload: dict[str, Any]) -> dict[str, Any]:
+        raw_trackers = str(payload.get("trackers", "") or "")
+        trackers = [line.strip() for line in raw_trackers.splitlines() if line.strip()]
+        return self._engine.create_torrent_async(
+            source_path=str(payload.get("source_path", "")),
+            out_path=str(payload.get("out_path", "")),
+            trackers=trackers,
+            piece_size_kb=int(payload.get("piece_size_kb", 0) or 0),
+            comment=str(payload.get("comment", "")),
+            is_private=bool(payload.get("is_private", False)),
+            seed_after=bool(payload.get("seed_after", False)),
+        )
+
+    def get_create_state(self) -> dict[str, Any]:
+        return self._engine.get_create_state()
 
     def toggle_pause(self, ih: str) -> dict[str, Any]:
         return self._engine.toggle_pause(ih)
@@ -561,16 +334,53 @@ class RingTorrentAPI:
     def recheck_torrent(self, ih: str) -> dict[str, Any]:
         return self._engine.recheck_torrent(ih)
 
+    def force_reannounce(self, ih: str) -> dict[str, Any]:
+        return self._engine.force_reannounce(ih)
+
+    def add_tracker(self, ih: str, url: str) -> dict[str, Any]:
+        return self._engine.add_tracker(ih, url)
+
+    def remove_tracker(self, ih: str, url: str) -> dict[str, Any]:
+        return self._engine.remove_tracker(ih, url)
+
     def set_sequential(self, ih: str, enabled: bool) -> dict[str, Any]:
         return self._engine.set_sequential(ih, bool(enabled))
 
-    def set_file_priorities(self, ih: str, priorities: list[int]) -> dict[str, Any]:
+    def set_torrent_limits(self, payload: dict[str, Any]) -> dict[str, Any]:
+        return self._engine.set_torrent_limits(
+            ih=str(payload.get("id", "")),
+            dl_limit_kbps=int(payload.get("dl_limit_kbps", 0) or 0),
+            ul_limit_kbps=int(payload.get("ul_limit_kbps", 0) or 0),
+            ratio_limit=float(payload.get("ratio_limit", 0.0) or 0.0),
+            seed_time_min=int(payload.get("seed_time_min", 0) or 0),
+        )
+
+    def set_torrent_category(self, ih: str, category: str) -> dict[str, Any]:
+        return self._engine.set_torrent_category(ih, category)
+
+    def move_storage(self, ih: str, new_path: str) -> dict[str, Any]:
+        return self._engine.move_storage(ih, new_path)
+
+    def get_magnet_uri(self, ih: str) -> str:
+        return self._engine.get_magnet_uri(ih)
+
+    def set_file_priorities(self, ih: str, priorities: list[int] | dict[str, int]) -> dict[str, Any]:
         return self._engine.set_file_priorities(ih, priorities)
+
+    def open_target(self, ih: str) -> dict[str, Any]:
+        target = self._engine.get_open_target(ih)
+        if not target:
+            return {"error": "File does not exist on disk yet."}
+        try:
+            os.startfile(target)  # type: ignore[attr-defined]
+            return {"ok": True}
+        except Exception as exc:
+            return {"error": str(exc)}
 
     def open_folder(self, ih: str) -> dict[str, Any]:
         target = self._engine.get_open_target(ih)
         if not target:
-            return {"error": "Папка ещё не создана на диске"}
+            return {"error": "Folder does not exist on disk yet."}
         try:
             p = Path(target)
             if p.is_file():
@@ -579,7 +389,7 @@ class RingTorrentAPI:
                 os.startfile(str(p))  # type: ignore[attr-defined]
             return {"ok": True}
         except Exception as exc:
-            return {"error": f"Не удалось открыть папку: {exc}"}
+            return {"error": str(exc)}
 
     def open_data_dir(self) -> dict[str, Any]:
         try:
@@ -588,18 +398,29 @@ class RingTorrentAPI:
         except Exception as exc:
             return {"error": str(exc)}
 
+    # ---- JS API: Windows associations ----
     def is_associated(self) -> bool:
         return is_torrent_associated()
 
     def associate_torrent_ext(self) -> dict[str, Any]:
         return associate_torrent_ext()
 
-    # ---- App info & Auto-update ----
-    def get_app_info(self) -> dict[str, Any]:
+    def is_magnet_associated(self) -> bool:
+        return is_magnet_associated()
+
+    def associate_magnet_protocol(self) -> dict[str, Any]:
+        return associate_magnet_protocol()
+
+    def get_windows_status(self) -> dict[str, bool]:
         return {
-            "version": APP_VERSION,
-            "is_frozen": bool(getattr(sys, "frozen", False)),
+            "torrent": is_torrent_associated(),
+            "magnet": is_magnet_associated(),
+            "autostart": is_autostart_enabled(),
         }
+
+    # ---- JS API: updater ----
+    def get_app_info(self) -> dict[str, Any]:
+        return {"version": APP_VERSION, "is_frozen": bool(getattr(sys, "frozen", False))}
 
     def check_for_updates(self, source: str = "") -> dict[str, Any]:
         url = (
@@ -617,13 +438,8 @@ class RingTorrentAPI:
 
     def apply_update_and_restart(self) -> dict[str, Any]:
         res = self._updater.apply_update_and_restart()
-        if res.get("ok") and self._window is not None:
-            def _close_soon() -> None:
-                try:
-                    self._window.destroy()
-                except Exception:
-                    pass
-            threading.Timer(0.25, _close_soon).start()
+        if res.get("ok"):
+            threading.Timer(0.25, self.request_quit).start()
         return res
 
     def open_external_url(self, url: str) -> dict[str, Any]:
@@ -636,19 +452,23 @@ class RingTorrentAPI:
         except Exception as exc:
             return {"error": str(exc)}
 
+    # ---- JS API: theme & custom window controls ----
     def get_system_theme(self) -> str:
         return get_windows_system_theme()
 
     def apply_theme_chrome(self, resolved_theme: str) -> dict[str, Any]:
         theme = "light" if str(resolved_theme).lower() == "light" else "dark"
         apply_native_theme_chrome(theme)
+        self._tray.update_icon_theme(theme)
         return {"ok": True, "theme": theme}
 
-    # ---- Custom Window Controls ----
     def win_minimize(self) -> dict[str, Any]:
         if self._window is not None:
             try:
-                self._window.minimize()
+                if self._engine.get_settings().get("minimize_to_tray", False):
+                    self._window.hide()
+                else:
+                    self._window.minimize()
             except Exception:
                 pass
         return {"ok": True}
@@ -659,7 +479,9 @@ class RingTorrentAPI:
                 import ctypes
                 from ctypes import wintypes
 
-                hwnd = _find_window_hwnd("RingTorrent")
+                from win_integration import find_window_hwnd
+
+                hwnd = find_window_hwnd("RingTorrent")
                 if hwnd:
                     u32 = ctypes.windll.user32
                     u32.IsZoomed.argtypes = [wintypes.HWND]
@@ -667,7 +489,7 @@ class RingTorrentAPI:
                     return bool(u32.IsZoomed(hwnd))
             except Exception:
                 pass
-        return bool(getattr(self, "_is_maximized", False))
+        return self._is_maximized
 
     def win_toggle_maximize(self) -> dict[str, Any]:
         is_max = self.win_is_maximized()
@@ -684,13 +506,14 @@ class RingTorrentAPI:
         return {"ok": False, "maximized": is_max}
 
     def win_close(self) -> dict[str, Any]:
-        if self._window is not None:
-            def _destroy() -> None:
-                try:
-                    self._window.destroy()
-                except Exception:
-                    pass
-            threading.Timer(0.05, _destroy).start()
+        if self._window is not None and self._engine.get_settings().get("close_to_tray", False):
+            self.save_geometry()
+            try:
+                self._window.hide()
+                return {"ok": True, "hidden": True}
+            except Exception:
+                pass
+        self.request_quit()
         return {"ok": True}
 
 
@@ -736,57 +559,91 @@ def start_ipc_server(api: RingTorrentAPI, stop_event: threading.Event) -> None:
 
 def main() -> None:
     cli_args = sys.argv[1:]
+    start_minimized = "--minimized" in cli_args
     if try_forward_to_existing_instance(cli_args):
         return
 
-    # Register RingTorrent in Windows Open With / Default Apps automatically if missing or moved
-    if getattr(sys, "frozen", False) and not is_torrent_associated():
-        try:
-            associate_torrent_ext()
-        except Exception:
-            pass
+    if getattr(sys, "frozen", False):
+        if not is_torrent_associated():
+            try:
+                associate_torrent_ext()
+            except Exception:
+                pass
+        if not is_magnet_associated():
+            try:
+                associate_magnet_protocol()
+            except Exception:
+                pass
 
     stop_event = threading.Event()
-    engine = TorrentEngine()
+    api_holder: dict[str, RingTorrentAPI] = {}
+
+    engine = TorrentEngine(
+        on_event=lambda k, p: api_holder["api"].on_engine_event(k, p) if "api" in api_holder else None
+    )
     updater = UpdateManager(engine.data_dir)
-    api = RingTorrentAPI(engine, updater, cli_args)
+    s = engine.get_settings()
+    initial_theme = resolve_theme(str(s.get("theme", "auto")))
+
+    tray = TrayController(
+        on_open=lambda: bring_window_to_front(api_holder["api"]._window) if "api" in api_holder else None,
+        on_pause_all=lambda: engine.pause_all(),
+        on_resume_all=lambda: engine.resume_all(),
+        on_toggle_turtle=lambda: engine.toggle_turtle(),
+        on_exit=lambda: api_holder["api"].request_quit() if "api" in api_holder else None,
+        get_turtle_state=lambda: bool(engine.get_settings().get("turtle_enabled", False)),
+    )
+    api = RingTorrentAPI(engine, updater, tray, cli_args)
+    api_holder["api"] = api
+    tray.start(initial_theme)
     start_ipc_server(api, stop_event)
 
-    initial_theme = resolve_theme(str(engine.get_settings().get("theme", "auto")))
+    x, y, w, h = clamp_window_position(s.get("win_x"), s.get("win_y"), int(s.get("win_w", 1180)), int(s.get("win_h", 760)))
     initial_bg = "#f3f6fa" if initial_theme == "light" else "#0a0c10"
     icon_name = "ringtorrent_light.ico" if initial_theme == "light" else "ringtorrent_dark.ico"
-
-    ui_index = resource_path("ui/index.html")
-    window = webview.create_window(
-        title="RingTorrent",
-        url=str(ui_index),
-        js_api=api,
-        width=1180,
-        height=760,
-        min_size=(880, 580),
-        frameless=True,
-        easy_drag=False,
-        resizable=True,
-        background_color=initial_bg,
-    )
-    api.attach_window(window)
-
-    def _on_closed() -> None:
-        stop_event.set()
-        engine.shutdown()
-
-    window.events.closed += _on_closed
-
-    def _on_shown() -> None:
-        apply_native_theme_chrome(initial_theme)
-        if cli_args:
-            bring_window_to_front(window)
-
-    window.events.shown += _on_shown
-
     icon_file = resource_path(f"assets/{icon_name}")
     if not icon_file.exists():
         icon_file = resource_path("assets/ringtorrent.ico")
+
+    kwargs: dict[str, Any] = {
+        "title": "RingTorrent",
+        "url": str(resource_path("ui/index.html")),
+        "js_api": api,
+        "width": w,
+        "height": h,
+        "min_size": (880, 580),
+        "frameless": True,
+        "easy_drag": False,
+        "resizable": True,
+        "background_color": initial_bg,
+        "hidden": start_minimized,
+    }
+    if x is not None and y is not None:
+        kwargs["x"] = x
+        kwargs["y"] = y
+
+    window = webview.create_window(**kwargs)
+    api.attach_window(window)
+
+    def _on_closed() -> None:
+        api.save_geometry()
+        stop_event.set()
+        tray.stop()
+        engine.shutdown()
+
+    def _on_shown() -> None:
+        apply_native_theme_chrome(initial_theme)
+        if s.get("win_max") and not start_minimized:
+            try:
+                window.maximize()
+            except Exception:
+                pass
+        if any(a.strip() != "--minimized" for a in cli_args):
+            bring_window_to_front(window)
+
+    window.events.closed += _on_closed
+    window.events.shown += _on_shown
+
     try:
         webview.start(
             gui="edgechromium",
@@ -796,6 +653,7 @@ def main() -> None:
         )
     finally:
         stop_event.set()
+        tray.stop()
         engine.shutdown()
 
 

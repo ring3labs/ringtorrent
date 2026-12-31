@@ -32,6 +32,7 @@ if (Test-Path $dist) { Remove-Item -Recurse -Force $dist }
     --collect-all webview `
     --collect-all pythonnet `
     --collect-all clr_loader `
+    --collect-all pystray `
     --workpath $work `
     --distpath $dist `
     --specpath $buildRoot `
