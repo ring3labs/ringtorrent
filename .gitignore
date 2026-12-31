@@ -1,0 +1,29 @@
+# Packaged binaries & build outputs
+RingTorrent.exe
+*.exe
+*.exe.bak
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Local app state / torrent files
+*.fastresume
+*.torrent
+settings.json
+torrents.json
+updates/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
