@@ -240,8 +240,14 @@ def apply_native_theme_chrome(resolved_theme: str, title: str = "RingTorrent") -
             dwmapi.DwmSetWindowAttribute.argtypes = [
                 wintypes.HWND, ctypes.c_uint, ctypes.c_void_p, ctypes.c_uint
             ]
+            # DWMWA_USE_IMMERSIVE_DARK_MODE = 20
             dwmapi.DwmSetWindowAttribute(
                 wintypes.HWND(hwnd), 20, ctypes.byref(dark_val), ctypes.sizeof(dark_val)
+            )
+            # DWMWA_WINDOW_CORNER_PREFERENCE = 33 -> DWMWCP_ROUND = 2 (Windows 11 rounded corners)
+            corner_pref = ctypes.c_int(2)
+            dwmapi.DwmSetWindowAttribute(
+                wintypes.HWND(hwnd), 33, ctypes.byref(corner_pref), ctypes.sizeof(corner_pref)
             )
         except Exception:
             pass
@@ -638,6 +644,55 @@ class RingTorrentAPI:
         apply_native_theme_chrome(theme)
         return {"ok": True, "theme": theme}
 
+    # ---- Custom Window Controls ----
+    def win_minimize(self) -> dict[str, Any]:
+        if self._window is not None:
+            try:
+                self._window.minimize()
+            except Exception:
+                pass
+        return {"ok": True}
+
+    def win_is_maximized(self) -> bool:
+        if os.name == "nt":
+            try:
+                import ctypes
+                from ctypes import wintypes
+
+                hwnd = _find_window_hwnd("RingTorrent")
+                if hwnd:
+                    u32 = ctypes.windll.user32
+                    u32.IsZoomed.argtypes = [wintypes.HWND]
+                    u32.IsZoomed.restype = wintypes.BOOL
+                    return bool(u32.IsZoomed(hwnd))
+            except Exception:
+                pass
+        return bool(getattr(self, "_is_maximized", False))
+
+    def win_toggle_maximize(self) -> dict[str, Any]:
+        is_max = self.win_is_maximized()
+        if self._window is not None:
+            try:
+                if is_max:
+                    self._window.restore()
+                else:
+                    self._window.maximize()
+                self._is_maximized = not is_max
+                return {"ok": True, "maximized": not is_max}
+            except Exception:
+                pass
+        return {"ok": False, "maximized": is_max}
+
+    def win_close(self) -> dict[str, Any]:
+        if self._window is not None:
+            def _destroy() -> None:
+                try:
+                    self._window.destroy()
+                except Exception:
+                    pass
+            threading.Timer(0.05, _destroy).start()
+        return {"ok": True}
+
 
 def start_ipc_server(api: RingTorrentAPI, stop_event: threading.Event) -> None:
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -706,9 +761,12 @@ def main() -> None:
         title="RingTorrent",
         url=str(ui_index),
         js_api=api,
-        width=1160,
-        height=740,
-        min_size=(860, 560),
+        width=1180,
+        height=760,
+        min_size=(880, 580),
+        frameless=True,
+        easy_drag=False,
+        resizable=True,
         background_color=initial_bg,
     )
     api.attach_window(window)

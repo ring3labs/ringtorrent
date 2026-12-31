@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-APP_VERSION = "1.3.0"
+APP_VERSION = "1.4.0"
 DEFAULT_UPDATE_REPO = "ring3labs/ringtorrent"
 USER_AGENT = f"RingTorrent/{APP_VERSION}"
 

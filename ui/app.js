@@ -116,15 +116,32 @@
       add: 'Add',
       removeTitle: 'Remove torrent',
       deleteFiles: 'Also delete downloaded files from disk',
-      settingsTitle: 'RingTorrent Settings',
-      settingsSub: 'All settings are saved automatically without installation',
+      settingsTitle: 'Settings',
+      settingsSub: 'Customize RingTorrent — changes apply after saving',
+      backToDownloads: 'Downloads',
+      unsavedChanges: 'Unsaved changes',
+      revert: 'Revert',
+      saveChanges: 'Save changes',
+      secGeneral: 'General',
+      secGeneralDesc: 'Appearance, language, and default storage folder.',
+      secDownloads: 'Downloads & Speed',
+      secDownloadsDesc: 'Control bandwidth limits, concurrency, and seeding behavior.',
+      secNetwork: 'Network & Privacy',
+      secNetworkDesc: 'Peer discovery protocols, listening port, and encryption.',
+      secWindows: 'Windows',
+      secWindowsDesc: 'File associations and local portable app storage.',
+      secUpdates: 'Updates',
+      secUpdatesDesc: 'Verified updates directly from GitHub Releases with SHA-256 check.',
       languageLabel: 'Language',
+      languageDesc: 'Interface language updates instantly.',
       themeLabel: 'Theme',
+      themeDesc: 'Follow Windows theme or choose Dark / Light.',
       themeAuto: 'Auto (System)',
       themeDark: 'Dark',
       themeLight: 'Light',
       encryptionLabel: 'Protocol encryption',
-      encEnabled: 'Prefer encrypted (recommended)',
+      encryptionDesc: 'Prefer encrypted BitTorrent connections.',
+      encEnabled: 'Prefer encrypted',
       encForced: 'Require encrypted',
       encDisabled: 'Disabled',
       defaultSaveFolder: 'Default download folder',
@@ -133,11 +150,23 @@
       maxActiveLabel: 'Max active downloads',
       maxConnsLabel: 'Max connections',
       portLabel: 'Listen port (0 = random)',
+      portDesc: 'TCP/UDP port for incoming peer connections.',
       stopOnComplete: 'Stop seeding after completion',
+      stopOnCompleteDesc: 'Automatically pause torrents once they reach 100%.',
       dhtLabel: 'DHT (trackerless peers)',
+      dhtDesc: 'Find peers directly even if a tracker is offline.',
       pexLabel: 'PEX (peer exchange)',
+      pexDesc: 'Share peer lists with already connected peers.',
       lsdLabel: 'LSD (local peer discovery)',
-      updatesTitle: 'Updates',
+      lsdDesc: 'Discover peers on your local Wi-Fi or LAN.',
+      updatesTitle: 'RingTorrent',
+      autoCheckUpdatesDesc: 'Shows an in-app banner and dot badge when a new release is out.',
+      updateSourceLabel: 'Update source (GitHub repo or manifest.json)',
+      dataFolderDesc: 'Stores settings and resume data outside OneDrive to prevent locks.',
+      winMinimize: 'Minimize',
+      winMaximize: 'Maximize',
+      winRestore: 'Restore',
+      winClose: 'Close',
       updateIdle: 'Ready to check for updates',
       updateChecking: 'Checking for updates…',
       updateUnconfigured: 'No update source configured yet. Enter a GitHub repo (owner/repo) or manifest JSON URL below.',
@@ -301,15 +330,32 @@
       add: 'Добавить',
       removeTitle: 'Удалить торрент',
       deleteFiles: 'Также удалить скачанные файлы с диска',
-      settingsTitle: 'Настройки RingTorrent',
-      settingsSub: 'Все настройки сохраняются автоматически без установки',
+      settingsTitle: 'Настройки',
+      settingsSub: 'Настройка RingTorrent — изменения сохраняются кнопкой справа',
+      backToDownloads: 'Загрузки',
+      unsavedChanges: 'Есть изменения',
+      revert: 'Сбросить',
+      saveChanges: 'Сохранить',
+      secGeneral: 'Общие',
+      secGeneralDesc: 'Внешний вид, язык и папка загрузки по умолчанию.',
+      secDownloads: 'Загрузки и скорость',
+      secDownloadsDesc: 'Лимиты скорости, одновременные загрузки и раздача.',
+      secNetwork: 'Сеть и приватность',
+      secNetworkDesc: 'Поиск пиров, порт прослушивания и шифрование.',
+      secWindows: 'Windows',
+      secWindowsDesc: 'Ассоциации файлов и локальная папка данных.',
+      secUpdates: 'Обновления',
+      secUpdatesDesc: 'Проверенные обновления из GitHub Releases с SHA-256.',
       languageLabel: 'Язык',
+      languageDesc: 'Язык интерфейса переключается мгновенно.',
       themeLabel: 'Тема оформления',
+      themeDesc: 'Следовать теме Windows или выбрать вручную.',
       themeAuto: 'Авто (системная)',
       themeDark: 'Тёмная',
       themeLight: 'Светлая',
       encryptionLabel: 'Шифрование протокола',
-      encEnabled: 'Предпочитать (рекомендуется)',
+      encryptionDesc: 'Предпочитать шифрованные BitTorrent-соединения.',
+      encEnabled: 'Предпочитать шифрование',
       encForced: 'Только шифрованные',
       encDisabled: 'Отключено',
       defaultSaveFolder: 'Папка загрузки по умолчанию',
@@ -318,11 +364,23 @@
       maxActiveLabel: 'Макс. активных загрузок',
       maxConnsLabel: 'Макс. соединений',
       portLabel: 'Порт прослушивания (0 = случайно)',
+      portDesc: 'TCP/UDP порт для входящих подключений пиров.',
       stopOnComplete: 'Останавливать раздачу после скачивания',
+      stopOnCompleteDesc: 'Автоматически ставить на паузу после 100%.',
       dhtLabel: 'DHT (поиск пиров без трекера)',
+      dhtDesc: 'Находит пиров даже если трекер недоступен.',
       pexLabel: 'PEX (обмен пирами)',
+      pexDesc: 'Обмен списками пиров с подключёнными участниками.',
       lsdLabel: 'LSD (поиск в локальной сети)',
-      updatesTitle: 'Обновления',
+      lsdDesc: 'Поиск пиров внутри вашей Wi-Fi или LAN сети.',
+      updatesTitle: 'RingTorrent',
+      autoCheckUpdatesDesc: 'Показывает баннер и точку на кнопке настроек при выходе релиза.',
+      updateSourceLabel: 'Источник обновлений (GitHub или manifest.json)',
+      dataFolderDesc: 'Хранит настройки и прогресс вне OneDrive без блокировок.',
+      winMinimize: 'Свернуть',
+      winMaximize: 'Развернуть',
+      winRestore: 'Восстановить',
+      winClose: 'Закрыть',
       updateIdle: 'Готово к проверке обновлений',
       updateChecking: 'Проверка обновлений…',
       updateUnconfigured: 'Источник обновлений не указан. Укажите GitHub-репозиторий (owner/repo) или ссылку на manifest.json ниже.',
@@ -379,7 +437,11 @@
     themePref: 'auto',
     resolvedTheme: 'dark',
     sysTheme: 'dark',
-    appVersion: '1.3.0',
+    appVersion: '1.4.0',
+    view: 'torrents', // torrents | settings
+    settingsSection: 'general',
+    settingsDirty: false,
+    isMaximized: false,
     isAssociated: false,
     torrents: [],
     stats: null,
@@ -503,8 +565,13 @@
     $('dropTitle').innerHTML = L.dropTitleHtml;
     $('assocTitle').innerHTML = L.assocTitleHtml;
     $('brandSub').textContent = `ring3labs · v${state.appVersion}`;
+    $('tbVer').textContent = `v${state.appVersion}`;
     $('appVersionBadge').textContent = `v${state.appVersion}`;
     $('btnAssociate').textContent = state.isAssociated ? L.assocLinked : L.assocLink;
+    $('winMin').title = L.winMinimize;
+    $('winMax').title = state.isMaximized ? L.winRestore : L.winMaximize;
+    $('winClose').title = L.winClose;
+    refreshAllSelects();
 
     if (state.stats) {
       $('globalDlSpeed').textContent = fmtSpeed(state.stats.dl_speed);
@@ -567,15 +634,109 @@
     $(id).classList.add('hidden');
     if (id === 'addModal') state.pendingAdd = null;
     if (id === 'removeModal') state.removeId = null;
-    if (id === 'settingsModal' && state.settings) {
-      if (state.settings.language !== state.lang) applyLanguage(state.settings.language);
-      if ((state.settings.theme || 'auto') !== state.themePref) applyTheme(state.settings.theme || 'auto');
-    }
   }
 
   function anyModalOpen() {
-    return ['addModal', 'magnetModal', 'removeModal', 'settingsModal']
+    return ['addModal', 'magnetModal', 'removeModal']
       .some((id) => !$(id).classList.contains('hidden'));
+  }
+
+  // ---- Custom Dropdowns (.cselect) ----
+  const selectRegistry = new Map();
+
+  function closeAllSelects(exceptId = null) {
+    for (const [id, entry] of selectRegistry.entries()) {
+      if (id !== exceptId) entry.el.classList.remove('open', 'flip-up');
+    }
+  }
+
+  function mountSelect(elId, getOptions, onChange) {
+    const el = $(elId);
+    if (!el) return;
+    const entry = {
+      el,
+      value: el.dataset.value || '',
+      getOptions,
+      onChange,
+      render() {
+        const opts = this.getOptions();
+        const current = opts.find((o) => o.value === this.value) || opts[0];
+        if (current) this.value = current.value;
+        this.el.dataset.value = this.value;
+        this.el.innerHTML = `
+          <button type="button" class="cselect-trigger" aria-haspopup="listbox">
+            <span class="cselect-label">${escapeHtml(current ? current.label : '')}</span>
+            <svg class="cselect-chevron" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="cselect-menu" role="listbox">
+            ${opts.map((o) => `
+              <button type="button" class="cselect-opt ${o.value === this.value ? 'selected' : ''}" data-opt="${escapeHtml(o.value)}" role="option" aria-selected="${o.value === this.value}">
+                <span>${escapeHtml(o.label)}</span>
+                <svg class="cselect-check" viewBox="0 0 16 16" fill="none"><path d="m3.5 8.2 3 3 6-6.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>`).join('')}
+          </div>`;
+
+        const trigger = this.el.querySelector('.cselect-trigger');
+        trigger.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const willOpen = !this.el.classList.contains('open');
+          closeAllSelects(elId);
+          if (willOpen) {
+            const rect = trigger.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - rect.bottom;
+            this.el.classList.toggle('flip-up', spaceBelow < 220 && rect.top > 220);
+            this.el.classList.add('open');
+          } else {
+            this.el.classList.remove('open', 'flip-up');
+          }
+        });
+
+        this.el.querySelectorAll('.cselect-opt').forEach((optBtn) => {
+          optBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const val = optBtn.dataset.opt;
+            const changed = val !== this.value;
+            this.value = val;
+            this.el.dataset.value = val;
+            this.el.classList.remove('open', 'flip-up');
+            this.render();
+            if (changed && this.onChange) this.onChange(val);
+          });
+        });
+      },
+      setValue(val) {
+        this.value = val;
+        this.el.dataset.value = val;
+        this.render();
+      },
+    };
+    selectRegistry.set(elId, entry);
+    entry.render();
+    return entry;
+  }
+
+  function refreshAllSelects() {
+    for (const entry of selectRegistry.values()) entry.render();
+  }
+
+  function getSelectValue(elId) {
+    return selectRegistry.get(elId)?.value || $(elId)?.dataset.value || '';
+  }
+
+  function setSelectValue(elId, val) {
+    selectRegistry.get(elId)?.setValue(val);
+  }
+
+  // ---- Window Maximize Icon ----
+  function updateMaximizeIcon(isMax) {
+    state.isMaximized = !!isMax;
+    const svg = $('winMaxIcon');
+    if (svg) {
+      svg.innerHTML = isMax
+        ? '<path d="M3.5 4.3V3a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H8.2" stroke="currentColor" stroke-width="1.15"/><rect x="1.8" y="3.8" width="6.5" height="6.5" rx="1.2" stroke="currentColor" stroke-width="1.15"/>'
+        : '<rect x="2" y="2" width="8" height="8" rx="1.4" stroke="currentColor" stroke-width="1.15"/>';
+    }
+    $('winMax').title = isMax ? t().winRestore : t().winMaximize;
   }
 
   // ---- Sparkline Chart ----
@@ -1026,16 +1187,47 @@
     if (state.availableUpdate && state.bannerDismissedVersion !== state.availableUpdate.latest_version) {
       $('updateBannerText').textContent = t().bannerUpdateText(state.availableUpdate.latest_version);
       banner.classList.remove('hidden');
+      $('settingsNavUpdateDot')?.classList.remove('hidden');
     } else {
       banner.classList.add('hidden');
+    }
+    $('settingsNavUpdateDot')?.classList.toggle('hidden', !state.availableUpdate);
+  }
+
+  function setSettingsSection(sec) {
+    state.settingsSection = sec;
+    document.querySelectorAll('#settingsNav .snav-item').forEach((b) => {
+      b.classList.toggle('active', b.dataset.sec === sec);
+    });
+    document.querySelectorAll('.s-section').forEach((p) => {
+      p.classList.toggle('active', p.dataset.secPane === sec);
+    });
+  }
+
+  function setSettingsDirty(dirty) {
+    state.settingsDirty = !!dirty;
+    $('unsavedPill').classList.toggle('hidden', !dirty);
+    $('btnRevertSettings').classList.toggle('hidden', !dirty);
+  }
+
+  function showTorrentsView() {
+    state.view = 'torrents';
+    $('settingsView').classList.add('hidden');
+    $('torrentsView').classList.remove('hidden');
+    $('btnSettings').classList.remove('active');
+    document.querySelectorAll('#filterNav .nav-item').forEach((n) => {
+      n.classList.toggle('active', n.dataset.filter === state.filter);
+    });
+    // Revert unsaved live preview of theme/lang if leaving without saving
+    if (state.settingsDirty && state.settings) {
+      if (state.settings.language !== state.lang) applyLanguage(state.settings.language);
+      if ((state.settings.theme || 'auto') !== state.themePref) applyTheme(state.settings.theme || 'auto');
+      setSettingsDirty(false);
     }
   }
 
   async function openUpdatesSection() {
-    await openSettingsModal();
-    setTimeout(() => {
-      document.querySelector('.update-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 60);
+    await openSettingsView('updates');
   }
 
   async function checkUpdates({ silent = false, sourceOverride = '' } = {}) {
@@ -1230,31 +1422,36 @@
     setTimeout(() => $('magnetInput').focus(), 40);
   }
 
-  async function openSettingsModal() {
-    const a = api();
-    if (!a) return;
-    const s = await a.get_settings();
-    state.settings = s;
+  function populateSettingsFields(s) {
     const lang = s.language === 'ru' ? 'ru' : 'en';
     const themePref = (s.theme === 'light' || s.theme === 'dark') ? s.theme : 'auto';
-    $('setLanguage').value = lang;
-    $('setTheme').value = themePref;
+    setSelectValue('langSelectWrap', lang);
+    setSelectValue('themeSelectWrap', themePref);
+    setSelectValue('encSelectWrap', s.encryption || 'enabled');
     $('setSavePath').value = s.save_path || '';
     $('setDlLimit').value = s.dl_limit_kbps || 0;
     $('setUlLimit').value = s.ul_limit_kbps || 0;
     $('setMaxActive').value = s.max_active_downloads || 5;
     $('setMaxConns').value = s.max_connections || 200;
     $('setPort').value = s.listen_port || 0;
-    $('setEncryption').value = s.encryption || 'enabled';
     $('setDht').checked = !!s.enable_dht;
     $('setPex').checked = !!s.enable_pex;
     $('setLsd').checked = !!s.enable_lsd;
     $('setStopOnComplete').checked = !!s.stop_on_complete;
     $('setAutoUpdate').checked = s.auto_check_updates !== false;
     $('setUpdateUrl').value = s.update_url || '';
+    setSettingsDirty(false);
+  }
 
+  async function openSettingsView(section = null) {
+    const a = api();
+    if (!a) return;
+    const s = await a.get_settings();
+    state.settings = s;
     state.isAssociated = await a.is_associated();
-    applyLanguage(lang);
+    populateSettingsFields(s);
+    applyLanguage(s.language === 'ru' ? 'ru' : 'en');
+    applyTheme((s.theme === 'light' || s.theme === 'dark') ? s.theme : 'auto');
 
     resetUpdateButtons();
     if (state.availableUpdate) {
@@ -1271,7 +1468,12 @@
       $('updateStatusText').textContent = t().updateIdle;
     }
 
-    openModal('settingsModal');
+    state.view = 'settings';
+    document.querySelectorAll('#filterNav .nav-item').forEach((n) => n.classList.remove('active'));
+    $('btnSettings').classList.add('active');
+    $('torrentsView').classList.add('hidden');
+    $('settingsView').classList.remove('hidden');
+    setSettingsSection(section || state.settingsSection || 'general');
   }
 
   // ---- Incoming files from CLI / second instance ----
@@ -1288,11 +1490,88 @@
 
   // ---- Event Wiring ----
   function wireEvents() {
+    // Custom titlebar controls
+    $('winMin').addEventListener('click', () => api()?.win_minimize());
+    $('winMax').addEventListener('click', async () => {
+      const r = await api()?.win_toggle_maximize();
+      if (r) updateMaximizeIcon(r.maximized);
+    });
+    $('winClose').addEventListener('click', () => api()?.win_close());
+    $('titlebarDrag').addEventListener('dblclick', async () => {
+      const r = await api()?.win_toggle_maximize();
+      if (r) updateMaximizeIcon(r.maximized);
+    });
+
+    // Mount custom dropdowns
+    mountSelect('sortSelectWrap', () => {
+      const L = t();
+      return [
+        { value: 'added_desc', label: L.sortNewest },
+        { value: 'name_asc', label: L.sortName },
+        { value: 'progress_desc', label: L.sortProgress },
+        { value: 'speed_desc', label: L.sortSpeed },
+        { value: 'size_desc', label: L.sortSize },
+      ];
+    }, (val) => {
+      state.sort = val;
+      renderList();
+    });
+
+    mountSelect('langSelectWrap', () => [
+      { value: 'en', label: 'English' },
+      { value: 'ru', label: 'Русский' },
+    ], (val) => {
+      setSettingsDirty(true);
+      applyLanguage(val);
+    });
+
+    mountSelect('themeSelectWrap', () => {
+      const L = t();
+      return [
+        { value: 'auto', label: L.themeAuto },
+        { value: 'dark', label: L.themeDark },
+        { value: 'light', label: L.themeLight },
+      ];
+    }, (val) => {
+      setSettingsDirty(true);
+      applyTheme(val);
+    });
+
+    mountSelect('encSelectWrap', () => {
+      const L = t();
+      return [
+        { value: 'enabled', label: L.encEnabled },
+        { value: 'forced', label: L.encForced },
+        { value: 'disabled', label: L.encDisabled },
+      ];
+    }, () => {
+      setSettingsDirty(true);
+    });
+
+    document.addEventListener('click', () => closeAllSelects());
+
     $('btnAddTorrent').addEventListener('click', openTorrentDialog);
     $('btnEmptyOpen').addEventListener('click', openTorrentDialog);
     $('btnAddMagnet').addEventListener('click', () => openMagnetModal());
     $('btnEmptyMagnet').addEventListener('click', () => openMagnetModal());
-    $('btnSettings').addEventListener('click', openSettingsModal);
+    $('btnSettings').addEventListener('click', () => {
+      if (state.view === 'settings') showTorrentsView();
+      else openSettingsView();
+    });
+    $('btnSettingsBack').addEventListener('click', showTorrentsView);
+    $('settingsNav').addEventListener('click', (e) => {
+      const btn = e.target.closest('.snav-item');
+      if (btn && btn.dataset.sec) setSettingsSection(btn.dataset.sec);
+    });
+    $('btnRevertSettings').addEventListener('click', () => {
+      if (!state.settings) return;
+      populateSettingsFields(state.settings);
+      applyLanguage(state.settings.language === 'ru' ? 'ru' : 'en');
+      applyTheme(state.settings.theme || 'auto');
+    });
+    $('settingsContent').addEventListener('input', () => setSettingsDirty(true));
+    $('settingsContent').addEventListener('change', () => setSettingsDirty(true));
+
     $('btnBannerOpenUpdate').addEventListener('click', openUpdatesSection);
     $('btnBannerDismiss').addEventListener('click', () => {
       if (state.availableUpdate) {
@@ -1301,25 +1580,21 @@
       updateBannerVisibility();
     });
 
-    // Live language & theme preview inside Settings
-    $('setLanguage').addEventListener('change', (e) => {
-      applyLanguage(e.target.value);
-    });
-    $('setTheme').addEventListener('change', (e) => {
-      applyTheme(e.target.value);
-    });
-
-    // Filters
+    // Filters (also return to torrents view if inside Settings)
     $('filterNav').addEventListener('click', (e) => {
       const btn = e.target.closest('.nav-item');
       if (!btn || !btn.dataset.filter) return;
-      document.querySelectorAll('#filterNav .nav-item').forEach((n) => n.classList.remove('active'));
-      btn.classList.add('active');
       state.filter = btn.dataset.filter;
+      if (state.view === 'settings') {
+        showTorrentsView();
+      } else {
+        document.querySelectorAll('#filterNav .nav-item').forEach((n) => n.classList.remove('active'));
+        btn.classList.add('active');
+      }
       renderList();
     });
 
-    // Search & sort
+    // Search
     $('searchInput').addEventListener('input', (e) => {
       state.search = e.target.value;
       $('searchClear').classList.toggle('hidden', !state.search);
@@ -1329,10 +1604,6 @@
       $('searchInput').value = '';
       state.search = '';
       $('searchClear').classList.add('hidden');
-      renderList();
-    });
-    $('sortSelect').addEventListener('change', (e) => {
-      state.sort = e.target.value;
       renderList();
     });
 
@@ -1554,10 +1825,13 @@
       renderInspector();
     });
 
-    // Settings modal events
+    // Settings view events
     $('btnSetBrowse').addEventListener('click', async () => {
       const dir = await api()?.pick_folder($('setSavePath').value);
-      if (dir) $('setSavePath').value = dir;
+      if (dir) {
+        $('setSavePath').value = dir;
+        setSettingsDirty(true);
+      }
     });
     $('btnCheckUpdates').addEventListener('click', () => {
       checkUpdates({ silent: false, sourceOverride: $('setUpdateUrl').value.trim() });
@@ -1584,15 +1858,15 @@
     });
     $('btnSaveSettings').addEventListener('click', async () => {
       const payload = {
-        language: $('setLanguage').value,
-        theme: $('setTheme').value,
+        language: getSelectValue('langSelectWrap') || 'en',
+        theme: getSelectValue('themeSelectWrap') || 'auto',
         save_path: $('setSavePath').value.trim(),
         dl_limit_kbps: Math.max(0, Number($('setDlLimit').value) || 0),
         ul_limit_kbps: Math.max(0, Number($('setUlLimit').value) || 0),
         max_active_downloads: Math.max(1, Number($('setMaxActive').value) || 5),
         max_connections: Math.max(20, Number($('setMaxConns').value) || 200),
         listen_port: Math.max(0, Math.min(65535, Number($('setPort').value) || 0)),
-        encryption: $('setEncryption').value,
+        encryption: getSelectValue('encSelectWrap') || 'enabled',
         enable_dht: $('setDht').checked,
         enable_pex: $('setPex').checked,
         enable_lsd: $('setLsd').checked,
@@ -1606,9 +1880,9 @@
         return;
       }
       state.settings = res.settings || payload;
+      setSettingsDirty(false);
       applyLanguage(state.settings.language || 'en');
       applyTheme(state.settings.theme || 'auto');
-      closeModal('settingsModal');
       toast(t().tSettingsSaved);
       poll();
     });
@@ -1658,11 +1932,19 @@
     window.addEventListener('keydown', async (e) => {
       const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
       if (e.key === 'Escape') {
-        for (const id of ['addModal', 'magnetModal', 'removeModal', 'settingsModal']) {
+        if (Array.from(selectRegistry.values()).some((en) => en.el.classList.contains('open'))) {
+          closeAllSelects();
+          return;
+        }
+        for (const id of ['addModal', 'magnetModal', 'removeModal']) {
           if (!$(id).classList.contains('hidden')) {
             closeModal(id);
             return;
           }
+        }
+        if (state.view === 'settings') {
+          showTorrentsView();
+          return;
         }
         if (state.selectedId) {
           state.selectedId = null;
@@ -1711,6 +1993,9 @@
       if (s) state.settings = s;
       if (sysTheme === 'light' || sysTheme === 'dark') state.sysTheme = sysTheme;
       state.isAssociated = !!assoc;
+      try {
+        updateMaximizeIcon(await a?.win_is_maximized());
+      } catch {}
       applyTheme((s && s.theme) || 'auto', { syncNative: true });
       applyLanguage(s && s.language === 'ru' ? 'ru' : 'en');
     } catch {
