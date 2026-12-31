@@ -148,7 +148,10 @@
       checkUpdates: 'Check for updates',
       downloadUpdate: 'Download & install',
       restartUpdate: 'Restart & apply',
-      autoCheckUpdates: 'Auto-check for updates on startup',
+      autoCheckUpdates: 'Auto-check for updates (startup & every 6h)',
+      bannerUpdateText: (v) => `New version available: RingTorrent v${v}`,
+      bannerOpenUpdate: 'View & install',
+      dismiss: 'Dismiss',
       updateUrlPlaceholder: 'ring3labs/ringtorrent or manifest.json URL',
       assocTitleHtml: 'Open <code>.torrent</code> with double-click',
       assocSub: 'Registers .torrent file association for the current user (no admin rights required)',
@@ -326,7 +329,10 @@
       checkUpdates: 'Проверить обновления',
       downloadUpdate: 'Скачать и установить',
       restartUpdate: 'Перезапустить',
-      autoCheckUpdates: 'Проверять обновления при запуске',
+      autoCheckUpdates: 'Проверять обновления (при запуске и каждые 6 ч)',
+      bannerUpdateText: (v) => `Доступна новая версия: RingTorrent v${v}`,
+      bannerOpenUpdate: 'Открыть и обновить',
+      dismiss: 'Скрыть',
       updateUrlPlaceholder: 'ring3labs/ringtorrent или ссылка на manifest.json',
       assocTitleHtml: 'Открывать <code>.torrent</code> двойным кликом',
       assocSub: 'Привязывает расширение .torrent к этому приложению для текущего пользователя (без прав администратора)',
@@ -362,7 +368,7 @@
 
   const state = {
     lang: 'en',
-    appVersion: '1.1.0',
+    appVersion: '1.2.0',
     isAssociated: false,
     torrents: [],
     stats: null,
@@ -380,7 +386,10 @@
     pollTimer: null,
     detailTimer: null,
     updatePollTimer: null,
+    updateCheckInterval: null,
     availableUpdate: null,
+    bannerDismissedVersion: '',
+    lastToastedVersion: '',
     prevStates: new Map(),
     dragDepth: 0,
     lastInspectorOverviewSig: '',
@@ -473,6 +482,10 @@
     $('btnCloseInspector').title = L.hidePanel;
     $('addFileSearch').placeholder = L.filterFilesPlaceholder;
     $('setUpdateUrl').placeholder = L.updateUrlPlaceholder;
+    $('btnBannerDismiss').title = L.dismiss;
+    if (state.availableUpdate) {
+      $('updateBannerText').textContent = L.bannerUpdateText(state.availableUpdate.latest_version);
+    }
 
     $('emptyTitle').innerHTML = L.emptyTitleHtml;
     $('emptyHint').innerHTML = L.emptyHintHtml;
@@ -501,18 +514,25 @@
     if (state.pendingAdd) renderAddFiles();
   }
 
-  function toast(msg, kind = 'info') {
+  function toast(msg, kind = 'info', options = {}) {
     const stack = $('toastStack');
     const el = document.createElement('div');
-    el.className = `toast ${kind}`;
+    el.className = `toast ${kind}${options.onClick ? ' clickable' : ''}`;
     el.textContent = msg;
-    stack.appendChild(el);
-    setTimeout(() => {
+    const dismiss = () => {
       el.style.opacity = '0';
       el.style.transform = 'translateY(6px)';
       el.style.transition = 'opacity 0.2s, transform 0.2s';
       setTimeout(() => el.remove(), 220);
-    }, 3600);
+    };
+    if (options.onClick) {
+      el.addEventListener('click', () => {
+        options.onClick();
+        dismiss();
+      });
+    }
+    stack.appendChild(el);
+    setTimeout(dismiss, options.duration || 3600);
   }
 
   function openModal(id) {
@@ -969,6 +989,23 @@
     $('updateNotes').classList.add('hidden');
   }
 
+  function updateBannerVisibility() {
+    const banner = $('updateBanner');
+    if (state.availableUpdate && state.bannerDismissedVersion !== state.availableUpdate.latest_version) {
+      $('updateBannerText').textContent = t().bannerUpdateText(state.availableUpdate.latest_version);
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  async function openUpdatesSection() {
+    await openSettingsModal();
+    setTimeout(() => {
+      document.querySelector('.update-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  }
+
   async function checkUpdates({ silent = false, sourceOverride = '' } = {}) {
     const a = api();
     if (!a) return;
@@ -986,12 +1023,20 @@
       } else if (res.status === 'up_to_date') {
         state.availableUpdate = null;
         $('updateDot').classList.add('hidden');
+        updateBannerVisibility();
         if (!silent) $('updateStatusText').textContent = L.updateUpToDate(res.current_version || state.appVersion);
       } else if (res.status === 'available') {
         state.availableUpdate = res;
         $('updateDot').classList.remove('hidden');
+        updateBannerVisibility();
         if (silent) {
-          toast(L.tUpdateToast(res.latest_version));
+          if (state.lastToastedVersion !== res.latest_version) {
+            state.lastToastedVersion = res.latest_version;
+            toast(L.tUpdateToast(res.latest_version), 'info', {
+              duration: 6500,
+              onClick: openUpdatesSection,
+            });
+          }
         } else {
           if (res.download_url) {
             $('updateStatusText').textContent = L.updateAvailable(res.latest_version);
@@ -1214,6 +1259,13 @@
     $('btnAddMagnet').addEventListener('click', () => openMagnetModal());
     $('btnEmptyMagnet').addEventListener('click', () => openMagnetModal());
     $('btnSettings').addEventListener('click', openSettingsModal);
+    $('btnBannerOpenUpdate').addEventListener('click', openUpdatesSection);
+    $('btnBannerDismiss').addEventListener('click', () => {
+      if (state.availableUpdate) {
+        state.bannerDismissedVersion = state.availableUpdate.latest_version;
+      }
+      updateBannerVisibility();
+    });
 
     // Live language preview inside Settings
     $('setLanguage').addEventListener('change', (e) => {
@@ -1634,9 +1686,20 @@
       }
     } catch {}
 
-    // Silent background update check on startup when enabled and URL is configured
+    // Silent background update check on startup + every 6 hours when enabled
+    const scheduleUpdateChecks = () => {
+      clearInterval(state.updateCheckInterval);
+      if (state.settings && state.settings.auto_check_updates && state.settings.update_url) {
+        state.updateCheckInterval = setInterval(() => {
+          if (state.settings && state.settings.auto_check_updates && state.settings.update_url) {
+            checkUpdates({ silent: true });
+          }
+        }, 6 * 60 * 60 * 1000);
+      }
+    };
     if (state.settings && state.settings.auto_check_updates && state.settings.update_url) {
       setTimeout(() => checkUpdates({ silent: true }), 2500);
+      scheduleUpdateChecks();
     }
   }
 
