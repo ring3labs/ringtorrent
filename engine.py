@@ -12,6 +12,7 @@ from typing import Any, Callable
 import libtorrent as lt
 
 from updater import APP_VERSION, DEFAULT_UPDATE_REPO
+from scanner import ScanQueue
 
 DEFAULT_CATEGORIES: list[dict[str, str]] = [
     {"id": "games", "name": "Games", "save_path": ""},
@@ -168,6 +169,12 @@ def _default_settings() -> dict[str, Any]:
         "native_notifications": True,
         "auto_check_updates": True,
         "update_url": DEFAULT_UPDATE_REPO,
+        "auto_scan_on_complete": True,
+        "scan_defender": True,
+        "scan_vt_enabled": False,
+        "scan_vt_api_key": "",
+        "scan_vt_upload": False,
+        "scan_warn_before_open": True,
         "categories": [dict(c) for c in DEFAULT_CATEGORIES],
         "win_x": None,
         "win_y": None,
@@ -216,6 +223,7 @@ class TorrentEngine:
         }
 
         self._session = lt.session(self._build_settings_pack(self._settings))
+        self._scanner = ScanQueue(self._on_scan_update)
         self._restore_torrents()
 
         self._thread = threading.Thread(target=self._pump_loop, daemon=True)
@@ -418,6 +426,12 @@ class TorrentEngine:
                     "native_notifications": bool(new_settings.get("native_notifications", self._settings.get("native_notifications", True))),
                     "auto_check_updates": bool(new_settings.get("auto_check_updates", self._settings.get("auto_check_updates", True))),
                     "update_url": str(new_settings.get("update_url", self._settings.get("update_url", "")) or "").strip() or DEFAULT_UPDATE_REPO,
+                    "auto_scan_on_complete": bool(new_settings.get("auto_scan_on_complete", self._settings.get("auto_scan_on_complete", True))),
+                    "scan_defender": bool(new_settings.get("scan_defender", self._settings.get("scan_defender", True))),
+                    "scan_vt_enabled": bool(new_settings.get("scan_vt_enabled", self._settings.get("scan_vt_enabled", False))),
+                    "scan_vt_api_key": str(new_settings.get("scan_vt_api_key", self._settings.get("scan_vt_api_key", "")) or "").strip(),
+                    "scan_vt_upload": bool(new_settings.get("scan_vt_upload", self._settings.get("scan_vt_upload", False))),
+                    "scan_warn_before_open": bool(new_settings.get("scan_warn_before_open", self._settings.get("scan_warn_before_open", True))),
                     "categories": clean_cats,
                 }
             )
@@ -578,6 +592,8 @@ class TorrentEngine:
                             a.handle.save_resume_data()
                     if all_dl > 0:
                         self._emit("torrent_finished", {"id": ih, "name": name})
+                        if self._settings.get("auto_scan_on_complete", True):
+                            self.scan_torrent(ih)
                 except Exception:
                     pass
             elif hasattr(lt, "storage_moved_alert") and isinstance(a, lt.storage_moved_alert):
@@ -707,9 +723,39 @@ class TorrentEngine:
                 pass
             self._stop_event.wait(0.45)
 
+    def _on_scan_update(self, ih: str, result: dict[str, Any]) -> None:
+        name = ih[:12]
+        with self._lock:
+            meta = self._meta.get(ih)
+            if meta is None:
+                return
+            meta["scan"] = result
+            name = meta.get("name") or name
+            if result.get("verdict") != "scanning":
+                self._save_meta_file()
+        if result.get("verdict") in ("infected", "warning"):
+            self._emit("scan_alert", {"id": ih, "name": name, "scan": result})
+
+    def scan_torrent(self, ih: str) -> dict[str, Any]:
+        target = self.get_open_target(ih)
+        if not target:
+            return {"error": "Files not found on disk yet."}
+        with self._lock:
+            if ih not in self._meta:
+                return {"error": "Torrent not found."}
+            cfg = {
+                "scan_defender": bool(self._settings.get("scan_defender", True)),
+                "scan_vt_enabled": bool(self._settings.get("scan_vt_enabled", False)),
+                "scan_vt_api_key": str(self._settings.get("scan_vt_api_key") or "").strip(),
+                "scan_vt_upload": bool(self._settings.get("scan_vt_upload", False)),
+            }
+        self._scanner.enqueue(ih, target, cfg)
+        return {"ok": True}
+
     def shutdown(self) -> None:
         if self._stop_event.is_set():
             return
+        self._scanner.stop()
         with self._lock:
             self._save_meta_file()
         pending = self._request_save_resume_all()
@@ -1286,6 +1332,16 @@ class TorrentEngine:
                         "seed_time_min": int(meta.get("seed_time_min", 0) or 0),
                         "num_files": num_files,
                         "error": err_msg,
+                        "scan": (
+                            {
+                                "verdict": meta["scan"].get("verdict", "idle"),
+                                "summary": meta["scan"].get("summary", ""),
+                                "vt_malicious": meta["scan"].get("vt_malicious", 0),
+                                "vt_total": meta["scan"].get("vt_total", 0),
+                            }
+                            if isinstance(meta.get("scan"), dict)
+                            else None
+                        ),
                     }
                 )
 
@@ -1383,4 +1439,5 @@ class TorrentEngine:
                 "files": files,
                 "trackers": trackers,
                 "peers": peers[:60],
+                "scan": dict(self._meta.get(ih, {}).get("scan")) if isinstance(self._meta.get(ih, {}).get("scan"), dict) else None,
             }

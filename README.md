@@ -34,6 +34,7 @@
 - **Full BitTorrent engine ([libtorrent](https://www.libtorrent.org/))** — DHT, PEX, LSD, UPnP/NAT-PMP, encryption, `.torrent` & `magnet:` support, drag-and-drop, selective file trees (virtual `.pad/` files hidden cleanly), and sequential download mode.
 - **Power controls** — create your own `.torrent` files, add/remove trackers & force reannounce, per-torrent speed/ratio/seed-time limits, move storage, categories with custom folders, Alt/Turtle speed mode, watch folder auto-add, and cancelable sleep/shutdown after queue completion.
 - **Windows integration** — `.torrent` & `magnet:` protocol associations (no admin rights), system tray (`pystray`) with quick menu, native notifications, optional autostart with Windows, window geometry memory, and automatic bring-to-front on open.
+- **Deep security scanning** — automatic post-download scan combining **Windows Defender** (`MpCmdRun.exe`, offline & unlimited size), **static checks** (Authenticode digital signature, spoofed double extensions like `.mp4.exe`, RLO tricks), and optional **VirusTotal API v3** (SHA-256 hash check, cached sandbox verdicts, optional upload ≤ 32 MB with user's free API key).
 - **Auto-updates via GitHub Releases** — checks `ring3labs/ringtorrent` on startup and every 6 hours, with banner notification, SHA-256 verification, `.bak` backup, and clean PyInstaller self-restart.
 - **Safe with OneDrive** — settings and fastresume state live in `%LOCALAPPDATA%\RingTorrent`.
 
@@ -72,6 +73,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 - `app.py` — desktop shell (`pywebview`), IPC, JS API bridge, tray, and lifecycle
 - `win_integration.py` — Windows registry associations, autostart, DWM chrome, geometry, power actions, and system tray
 - `engine.py` — `libtorrent` session wrapper, watch folder, torrent creator, limits, categories, storage move
+- `scanner.py` — Windows Defender, static checks, Authenticode signature & VirusTotal API v3 scanner
 - `updater.py` — GitHub Releases & JSON manifest auto-updater with SHA-256 check and clean `--onefile` restart
 - `ui/` — vanilla HTML/CSS/JS interface (`index.html`, `styles.css`, `features.js`, `app.js`)
 - `make_icon.py` — anti-aliased Dark & Light **Triple Ring** icon generator

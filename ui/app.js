@@ -47,7 +47,22 @@
       resume: 'Resume', pause: 'Pause', open: 'Open', openFolder: 'Open folder', remove: 'Remove',
       moveStorage: 'Move storage…', limits: 'Speed & ratio limits…', categoryMenu: 'Category',
       copyMagnet: 'Copy magnet link', copyHash: 'Copy Info-Hash', reannounce: 'Force reannounce',
-      tabOverview: 'Overview', tabFiles: 'Files', tabTrackers: 'Trackers', tabPeers: 'Peers',
+      tabOverview: 'Overview', tabFiles: 'Files', tabTrackers: 'Trackers', tabPeers: 'Peers', tabSecurity: 'Security',
+      secSecurity: 'Security', secSecurityDesc: 'Deep post-download scanning with Windows Defender, static analysis, and optional VirusTotal API v3.',
+      autoScanTitle: 'Auto-scan after download completes', autoScanDesc: 'Runs in the background without blocking downloads.',
+      scanDefenderTitle: 'Windows Defender deep local scan', scanDefenderDesc: 'Free, offline, no file-size limit (uses MpCmdRun.exe).',
+      warnBeforeOpenTitle: 'Warn before opening flagged files', warnBeforeOpenDesc: 'Shows a safety confirmation if a scan reports threats or warnings.',
+      scanVtTitle: 'VirusTotal API v3 cloud check', scanVtDesc: 'Checks SHA-256 hash against 70+ engines & cached sandbox verdicts (free key: 4 req/min, 500/day).',
+      vtApiKeyLabel: 'VirusTotal API key (stored locally only)', show: 'Show', hide: 'Hide', testKey: 'Test key',
+      vtKeyOk: 'API key is valid!', vtKeyTesting: 'Testing key…',
+      vtUploadTitle: 'Upload unknown files (≤ 32 MB)', vtUploadDesc: 'Warning: free VirusTotal uploads are shared with researchers. Keep OFF for private files.',
+      scanNow: 'Scan for threats', scanBtn: 'Scan now', openVtReport: 'Open VT report',
+      scanClean: 'Clean', scanWarning: 'Warning', scanInfected: 'Threat', scanScanning: 'Scanning…', scanError: 'Scan error', scanNone: 'Not scanned yet',
+      scanNoneSub: 'Click "Scan now" to run Windows Defender, digital signature, spoofed extension, and optional VirusTotal checks.',
+      defLabel: 'Windows Defender', vtLabel: 'VirusTotal API v3', sigLabel: 'Digital signature', staticLabel: 'Static checks',
+      secWarnTitle: 'Security warning', deleteFilesShort: 'Delete files', openAnyway: 'Open anyway',
+      tScanStarted: 'Deep security scan started', tScanThreat: (n) => `Threat detected: ${n}`,
+      noSpoof: 'No spoofed extensions or RLO tricks detected',
       hidePanel: 'Hide panel (Esc)', dropTitleHtml: 'Release the <code>.torrent</code> file',
       dropDesc: 'Choose folder and files before starting the download',
       ovDownloaded: 'Downloaded', ovUploaded: 'Uploaded / Ratio', ovSeedsPeers: 'Seeds / Peers', ovAdded: 'Added',
@@ -170,7 +185,22 @@
       resume: 'Возобновить', pause: 'Пауза', open: 'Открыть', openFolder: 'Открыть папку', remove: 'Удалить',
       moveStorage: 'Переместить папку…', limits: 'Лимиты скорости и ratio…', categoryMenu: 'Категория',
       copyMagnet: 'Копировать magnet-ссылку', copyHash: 'Копировать Info-Hash', reannounce: 'Опросить трекеры',
-      tabOverview: 'Обзор', tabFiles: 'Файлы', tabTrackers: 'Трекеры', tabPeers: 'Пиры',
+      tabOverview: 'Обзор', tabFiles: 'Файлы', tabTrackers: 'Трекеры', tabPeers: 'Пиры', tabSecurity: 'Безопасность',
+      secSecurity: 'Безопасность', secSecurityDesc: 'Глубокая проверка после загрузки: Windows Defender, статический анализ и опциональный VirusTotal API v3.',
+      autoScanTitle: 'Автопроверка после завершения загрузки', autoScanDesc: 'Работает в фоне и не тормозит скачивания.',
+      scanDefenderTitle: 'Глубокая проверка Windows Defender', scanDefenderDesc: 'Бесплатно, локально, без лимита размера (MpCmdRun.exe).',
+      warnBeforeOpenTitle: 'Предупреждать перед открытием подозрительных файлов', warnBeforeOpenDesc: 'Покажет подтверждение, если найдена угроза или нет подписи.',
+      scanVtTitle: 'Облачная проверка VirusTotal API v3', scanVtDesc: 'Проверяет SHA-256 по 70+ антивирусам и кэшу песочниц (бесплатно: 4 запроса/мин, 500/день).',
+      vtApiKeyLabel: 'API-ключ VirusTotal (хранится только локально)', show: 'Показать', hide: 'Скрыть', testKey: 'Проверить',
+      vtKeyOk: 'Ключ работает!', vtKeyTesting: 'Проверка ключа…',
+      vtUploadTitle: 'Отправлять неизвестные файлы (≤ 32 МБ)', vtUploadDesc: 'Внимание: на бесплатном VirusTotal загруженные файлы видны исследователям. Выключите для личных файлов.',
+      scanNow: 'Проверить на угрозы', scanBtn: 'Проверить', openVtReport: 'Отчёт VT',
+      scanClean: 'Чисто', scanWarning: 'Внимание', scanInfected: 'Угроза', scanScanning: 'Проверка…', scanError: 'Ошибка проверки', scanNone: 'Ещё не проверялось',
+      scanNoneSub: 'Нажмите «Проверить», чтобы запустить Windows Defender, проверку подписи, подменённых расширений и VirusTotal.',
+      defLabel: 'Windows Defender', vtLabel: 'VirusTotal API v3', sigLabel: 'Цифровая подпись', staticLabel: 'Статический анализ',
+      secWarnTitle: 'Предупреждение безопасности', deleteFilesShort: 'Удалить файлы', openAnyway: 'Всё равно открыть',
+      tScanStarted: 'Запущена глубокая проверка', tScanThreat: (n) => `Обнаружена угроза: ${n}`,
+      noSpoof: 'Подменённых расширений и RLO-трюков не найдено',
       hidePanel: 'Скрыть панель (Esc)', dropTitleHtml: 'Отпустите <code>.torrent</code> файл',
       dropDesc: 'Откроется выбор папки и файлов перед началом загрузки',
       ovDownloaded: 'Скачано', ovUploaded: 'Отдано / Рейтинг', ovSeedsPeers: 'Сиды / Пиры', ovAdded: 'Добавлен',
@@ -269,13 +299,13 @@
 
   const state = {
     lang: 'en', themePref: 'auto', resolvedTheme: 'dark', sysTheme: 'dark', accent: 'emerald',
-    appVersion: '2.0.0', view: 'torrents', settingsSection: 'general', settingsDirty: false, isMaximized: false,
+    appVersion: '2.1.0', view: 'torrents', settingsSection: 'general', settingsDirty: false, isMaximized: false,
     isAssociated: false, isMagnetAssociated: false,
     torrents: [], categories: [], draftCategories: [], stats: null,
     filter: 'all', categoryFilter: '', search: '', sort: 'added_desc',
     selectedId: null, activeTab: 'overview', details: null,
     dlHistory: new Array(60).fill(0), ulHistory: new Array(60).fill(0),
-    pendingAdd: null, removeId: null, limitsId: null, settings: null,
+    pendingAdd: null, removeId: null, limitsId: null, secWarnId: null, settings: null,
     pollTimer: null, detailTimer: null, updatePollTimer: null, createPollTimer: null, updateCheckInterval: null, powerTickTimer: null,
     availableUpdate: null, bannerDismissedVersion: '', lastToastedVersion: '',
     prevStates: new Map(), dragDepth: 0,
@@ -400,8 +430,9 @@
     if (id === 'addModal') state.pendingAdd = null;
     if (id === 'removeModal') state.removeId = null;
     if (id === 'limitsModal') state.limitsId = null;
+    if (id === 'secWarnModal') state.secWarnId = null;
   }
-  const anyModalOpen = () => ['addModal', 'magnetModal', 'removeModal', 'createModal', 'limitsModal'].some((id) => !$(id).classList.contains('hidden'));
+  const anyModalOpen = () => ['addModal', 'magnetModal', 'removeModal', 'createModal', 'limitsModal', 'secWarnModal'].some((id) => !$(id).classList.contains('hidden'));
 
   // ---- Custom Dropdowns (.cselect) ----
   const selectRegistry = new Map();
@@ -627,6 +658,15 @@
             <div class="t-top">
               <div class="t-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
               ${item.category ? `<span class="cat-pill">${escapeHtml(catName(item.category))}</span>` : ''}
+              ${(() => {
+                const sc = item.scan;
+                if (!sc || !sc.verdict || sc.verdict === 'idle') return '';
+                const label = sc.verdict === 'clean' ? L.scanClean
+                  : sc.verdict === 'warning' ? L.scanWarning
+                  : sc.verdict === 'infected' ? (sc.vt_total > 0 ? `${L.scanInfected} ${sc.vt_malicious}/${sc.vt_total}` : L.scanInfected)
+                  : sc.verdict === 'scanning' ? L.scanScanning : L.scanError;
+                return `<span class="scan-pill ${escapeHtml(sc.verdict)}" title="${escapeHtml(sc.summary || '')}">${escapeHtml(label)}</span>`;
+              })()}
               <span class="status-pill ${item.state}">${escapeHtml(L.state[item.state] || item.state)}</span>
             </div>
             <div class="progress-track"><div class="progress-fill ${item.state}" style="width:${pct.toFixed(2)}%"></div></div>
@@ -686,13 +726,14 @@
           <button class="btn btn-secondary btn-sm" data-action="open-folder">${escapeHtml(L.openFolder)}</button>
           <button class="btn btn-secondary btn-sm" data-action="move-storage">${escapeHtml(L.moveStorage)}</button>
           <button class="btn btn-secondary btn-sm" data-action="limits">${escapeHtml(L.limits)}</button>
+          <button class="btn btn-secondary btn-sm" data-action="scan-now">${escapeHtml(L.scanNow)}</button>
           <button class="btn btn-secondary btn-sm" data-action="recheck">${escapeHtml(L.recheck)}</button>
           <button class="btn btn-secondary btn-sm" data-action="seq">${escapeHtml(item.sequential ? L.seqOn : L.seqOff)}</button>
         </div>`;
     }
 
     if (!d) return;
-    const dSig = JSON.stringify([state.lang, d.id, d.files, d.trackers, d.peers]);
+    const dSig = JSON.stringify([state.lang, d.id, d.files, d.trackers, d.peers, d.scan]);
     if (dSig === state.lastInspectorDetailsSig) return;
     state.lastInspectorDetailsSig = dSig;
 
@@ -753,6 +794,59 @@
         <thead><tr><th>IP</th><th>${escapeHtml(L.colClient)}</th><th>${escapeHtml(L.colProgress)}</th><th>${escapeHtml(L.colDl)}</th><th>${escapeHtml(L.colUl)}</th></tr></thead>
         <tbody>${d.peers.map((p) => `<tr><td style="font-family:var(--mono);font-size:11.5px;">${escapeHtml(p.ip)}</td><td>${escapeHtml(p.client || '—')}</td><td>${(p.progress * 100).toFixed(0)}%</td><td style="color:var(--accent)">${fmtSpeed(p.dl_speed)}</td><td style="color:var(--blue)">${fmtSpeed(p.ul_speed)}</td></tr>`).join('')}</tbody>
       </table>` : `<div class="empty-sub">${escapeHtml(L.noPeers)}</div>`;
+
+    // Security tab
+    const sc = d.scan;
+    if (!sc) {
+      $('tab-security').innerHTML = `
+        <div class="sec-summary">
+          <div>
+            <div class="sec-summary-title">${escapeHtml(L.scanNone)}</div>
+            <div class="sec-summary-sub">${escapeHtml(L.scanNoneSub)}</div>
+          </div>
+          <button class="btn btn-primary btn-sm" data-action="scan-now">${escapeHtml(L.scanBtn)}</button>
+        </div>`;
+    } else {
+      const vtTitle = sc.vt_total > 0 ? `${sc.vt_malicious}/${sc.vt_total} malicious` : escapeHtml(sc.vt_status || '—');
+      const detTags = (sc.vt_detections || []).map((x) => `<span class="sec-tag bad">${escapeHtml(x)}</span>`).join('');
+      const sbTags = (sc.vt_sandbox || []).map((x) => `<span class="sec-tag">${escapeHtml(x)}</span>`).join('');
+      const spoofTags = (sc.spoofed_files || []).map((x) => `<span class="sec-tag bad">${escapeHtml(x)}</span>`).join('');
+      const riskyTags = (sc.risky_files || []).slice(0, 12).map((x) => `<span class="sec-tag">${escapeHtml(x)}</span>`).join('');
+      $('tab-security').innerHTML = `
+        <div class="sec-summary ${escapeHtml(sc.verdict || '')}">
+          <div>
+            <div class="sec-summary-title">${escapeHtml(sc.verdict === 'clean' ? L.scanClean : sc.verdict === 'warning' ? L.scanWarning : sc.verdict === 'infected' ? L.scanInfected : sc.verdict === 'scanning' ? L.scanScanning : L.scanError)}</div>
+            <div class="sec-summary-sub">${escapeHtml(sc.summary || '')}</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-shrink:0;">
+            ${sc.vt_url ? `<button class="btn btn-secondary btn-sm" data-action="open-vt" data-url="${escapeHtml(sc.vt_url)}">${escapeHtml(L.openVtReport)}</button>` : ''}
+            <button class="btn btn-primary btn-sm" data-action="scan-now">${escapeHtml(L.scanBtn)}</button>
+          </div>
+        </div>
+        <div class="sec-grid">
+          <div class="sec-card">
+            <div class="sec-card-title">${escapeHtml(L.defLabel)}</div>
+            <div class="sec-card-val">${escapeHtml(sc.defender_status || '—')}</div>
+            <div class="sec-card-detail">${escapeHtml(sc.defender_detail || '')}</div>
+          </div>
+          <div class="sec-card">
+            <div class="sec-card-title">${escapeHtml(L.vtLabel)}</div>
+            <div class="sec-card-val">${vtTitle}</div>
+            <div class="sec-card-detail">${escapeHtml(sc.vt_detail || '')}</div>
+            ${detTags || sbTags ? `<div class="sec-tags">${detTags}${sbTags}</div>` : ''}
+          </div>
+          <div class="sec-card">
+            <div class="sec-card-title">${escapeHtml(L.sigLabel)}</div>
+            <div class="sec-card-val">${escapeHtml(sc.signature_status || 'n/a')}</div>
+            <div class="sec-card-detail">${escapeHtml(sc.signature_signer || (sc.sha256 ? `SHA-256: ${sc.sha256.slice(0, 24)}…` : ''))}</div>
+          </div>
+          <div class="sec-card">
+            <div class="sec-card-title">${escapeHtml(L.staticLabel)}</div>
+            <div class="sec-card-detail">${spoofTags ? '' : escapeHtml(L.noSpoof)}</div>
+            ${spoofTags || riskyTags ? `<div class="sec-tags">${spoofTags}${riskyTags}</div>` : ''}
+          </div>
+        </div>`;
+    }
   }
 
   // ---- Polling ----
@@ -817,6 +911,20 @@
   }
   window.__ringTorrentPowerEvent = showPowerBanner;
 
+  async function safeOpenTorrent(item) {
+    const sc = item.scan;
+    const warnFlag = state.settings?.scan_warn_before_open !== false;
+    if (sc && (sc.verdict === 'infected' || (warnFlag && sc.verdict === 'warning'))) {
+      state.secWarnId = item.id;
+      $('secWarnName').textContent = item.name;
+      $('secWarnDetail').textContent = sc.summary || '';
+      openModal('secWarnModal');
+      return;
+    }
+    const r = await api()?.open_target(item.id);
+    if (r?.error) toast(r.error, 'error');
+  }
+
   // ---- Context Menu ----
   function openTorrentContextMenu(e, item) {
     e.preventDefault(); e.stopPropagation();
@@ -829,9 +937,10 @@
       .concat(state.categories.map((c) => ({ label: c.name, active: item.category === c.id, onClick: async () => { await api()?.set_torrent_category(item.id, c.id); poll(); } })));
     window.RTFeatures.showContextMenu($('ctxMenu'), e.clientX, e.clientY, [
       { label: isPaused ? L.resume : L.pause, hint: 'Space', onClick: async () => { await api()?.toggle_pause(item.id); poll(); } },
-      { label: L.open, onClick: async () => { const r = await api()?.open_target(item.id); if (r?.error) toast(r.error, 'error'); } },
+      { label: L.open, onClick: () => safeOpenTorrent(item) },
       { label: L.openFolder, onClick: async () => { const r = await api()?.open_folder(item.id); if (r?.error) toast(r.error, 'error'); } },
       { sep: true },
+      { label: L.scanNow, onClick: async () => { const r = await api()?.scan_torrent(item.id); if (r?.error) toast(r.error, 'error'); else { toast(L.tScanStarted); poll(); pollDetails(); } } },
       { label: L.categoryMenu, children: catChildren },
       { label: L.moveStorage, onClick: async () => { const dir = await api()?.pick_folder(item.save_path); if (dir) { const r = await api()?.move_storage(item.id, dir); if (r?.error) toast(r.error, 'error'); else toast(L.tMoved); poll(); } } },
       { label: L.limits, onClick: () => openLimitsModal(item) },
@@ -1016,6 +1125,13 @@
     $('setDht').checked = !!s.enable_dht; $('setPex').checked = !!s.enable_pex; $('setLsd').checked = !!s.enable_lsd;
     $('setMinTray').checked = !!s.minimize_to_tray; $('setCloseTray').checked = !!s.close_to_tray;
     $('setAutostart').checked = !!s.start_with_windows; $('setNativeNotify').checked = s.native_notifications !== false;
+    $('setAutoScan').checked = s.auto_scan_on_complete !== false;
+    $('setScanDefender').checked = s.scan_defender !== false;
+    $('setScanVtEnabled').checked = !!s.scan_vt_enabled;
+    $('setVtKey').value = s.scan_vt_api_key || '';
+    $('setScanVtUpload').checked = !!s.scan_vt_upload;
+    $('setScanWarnOpen').checked = s.scan_warn_before_open !== false;
+    $('vtKeyStatus').textContent = '';
     $('setAutoUpdate').checked = s.auto_check_updates !== false; $('setUpdateUrl').value = s.update_url || '';
     state.draftCategories = (s.categories || []).map((c) => ({ ...c }));
     renderSettingsCategories();
@@ -1220,7 +1336,14 @@
       else if (act === 'open-folder') { const r = await api()?.open_folder(state.selectedId); if (r?.error) toast(r.error, 'error'); }
       else if (act === 'move-storage' && item) { const d = await api()?.pick_folder(item.save_path); if (d) { const r = await api()?.move_storage(item.id, d); if (r?.error) toast(r.error, 'error'); else toast(L.tMoved); poll(); } }
       else if (act === 'limits' && item) openLimitsModal(item);
-      else if (act === 'recheck') { await api()?.recheck_torrent(state.selectedId); toast(L.tRecheck); poll(); }
+      else if (act === 'scan-now') {
+        const r = await api()?.scan_torrent(state.selectedId);
+        if (r?.error) toast(r.error, 'error');
+        else { toast(L.tScanStarted); document.querySelector('.tab-btn[data-tab="security"]')?.click(); poll(); pollDetails(); }
+      } else if (act === 'open-vt') {
+        const u = el.dataset.url;
+        if (u) api()?.open_external_url(u);
+      } else if (act === 'recheck') { await api()?.recheck_torrent(state.selectedId); toast(L.tRecheck); poll(); }
       else if (act === 'reannounce') { await api()?.force_reannounce(state.selectedId); toast(L.tReannounce); }
       else if (act === 'add-tracker') { const url = $('newTrackerInput')?.value.trim(); if (!url) return; const r = await api()?.add_tracker(state.selectedId, url); if (r?.error) toast(r.error, 'error'); else { toast(L.tTrackerAdded); pollDetails(); } }
       else if (act === 'seq' && item) { await api()?.set_sequential(item.id, !item.sequential); toast(!item.sequential ? L.tSeqOn : L.tSeqOff); poll(); }
@@ -1322,6 +1445,31 @@
       closeModal('removeModal'); toast(del ? t().tRemovedWithFiles : t().tRemoved); poll(); renderInspector();
     });
 
+    // Security warning modal
+    $('btnSecWarnOpen').addEventListener('click', async () => {
+      const id = state.secWarnId; closeModal('secWarnModal');
+      if (id) { const r = await api()?.open_target(id); if (r?.error) toast(r.error, 'error'); }
+    });
+    $('btnSecWarnDelete').addEventListener('click', async () => {
+      const id = state.secWarnId; closeModal('secWarnModal');
+      if (id) { await api()?.remove_torrent(id, true); if (state.selectedId === id) { state.selectedId = null; state.details = null; } toast(t().tRemovedWithFiles); poll(); renderInspector(); }
+    });
+
+    // VT API key controls in Settings
+    $('btnToggleVtKey').addEventListener('click', () => {
+      const inp = $('setVtKey');
+      const hide = inp.type === 'text';
+      inp.type = hide ? 'password' : 'text';
+      $('btnToggleVtKey').textContent = hide ? t().show : t().hide;
+    });
+    $('btnTestVtKey').addEventListener('click', async () => {
+      const L = t();
+      $('vtKeyStatus').textContent = L.vtKeyTesting;
+      const r = await api()?.test_vt_key($('setVtKey').value.trim());
+      if (r?.ok) $('vtKeyStatus').textContent = r.warning || L.vtKeyOk;
+      else $('vtKeyStatus').textContent = r?.error || 'Error';
+    });
+
     // Settings actions
     $('btnSetBrowse').addEventListener('click', async () => { const d = await api()?.pick_folder($('setSavePath').value); if (d) { $('setSavePath').value = d; setSettingsDirty(true); } });
     $('btnWatchBrowse').addEventListener('click', async () => { const d = await api()?.pick_folder($('setWatchFolder').value); if (d) { $('setWatchFolder').value = d; setSettingsDirty(true); } });
@@ -1367,6 +1515,12 @@
         enable_dht: $('setDht').checked, enable_pex: $('setPex').checked, enable_lsd: $('setLsd').checked,
         minimize_to_tray: $('setMinTray').checked, close_to_tray: $('setCloseTray').checked,
         start_with_windows: $('setAutostart').checked, native_notifications: $('setNativeNotify').checked,
+        auto_scan_on_complete: $('setAutoScan').checked,
+        scan_defender: $('setScanDefender').checked,
+        scan_vt_enabled: $('setScanVtEnabled').checked,
+        scan_vt_api_key: $('setVtKey').value.trim(),
+        scan_vt_upload: $('setScanVtUpload').checked,
+        scan_warn_before_open: $('setScanWarnOpen').checked,
         auto_check_updates: $('setAutoUpdate').checked, update_url: $('setUpdateUrl').value.trim(),
         categories: state.draftCategories,
       };
@@ -1396,7 +1550,7 @@
       if (e.key === 'Escape') {
         $('ctxMenu').classList.add('hidden');
         if (Array.from(selectRegistry.values()).some((en) => en.el.classList.contains('open'))) return closeAllSelects();
-        for (const id of ['addModal', 'magnetModal', 'removeModal', 'createModal', 'limitsModal']) {
+        for (const id of ['addModal', 'magnetModal', 'removeModal', 'createModal', 'limitsModal', 'secWarnModal']) {
           if (!$(id).classList.contains('hidden')) return closeModal(id);
         }
         if (state.view === 'settings') return showTorrentsView();

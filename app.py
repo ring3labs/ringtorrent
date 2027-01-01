@@ -14,6 +14,7 @@ from typing import Any
 import webview
 
 from engine import TorrentEngine, get_free_space
+from scanner import test_virustotal_key
 from updater import APP_VERSION, DEFAULT_UPDATE_REPO, UpdateManager
 from win_integration import (
     TrayController,
@@ -104,6 +105,14 @@ class RingTorrentAPI:
             name = payload.get("name", "Torrent")
             if self._engine.get_settings().get("native_notifications", True):
                 self._tray.notify("RingTorrent — Watch Folder", f"Added: {name}")
+        elif kind == "scan_alert":
+            name = payload.get("name", "Torrent")
+            scan = payload.get("scan") or {}
+            verdict = scan.get("verdict", "warning")
+            summary = scan.get("summary", "")
+            if self._engine.get_settings().get("native_notifications", True):
+                title = "RingTorrent — THREAT DETECTED" if verdict == "infected" else "RingTorrent — Security Notice"
+                self._tray.notify(title, f"{name}: {summary}")
         elif kind == "queue_completed":
             action = str(payload.get("action") or "none")
             if action == "notify":
@@ -366,6 +375,12 @@ class RingTorrentAPI:
 
     def set_file_priorities(self, ih: str, priorities: list[int] | dict[str, int]) -> dict[str, Any]:
         return self._engine.set_file_priorities(ih, priorities)
+
+    def scan_torrent(self, ih: str) -> dict[str, Any]:
+        return self._engine.scan_torrent(ih)
+
+    def test_vt_key(self, api_key: str) -> dict[str, Any]:
+        return test_virustotal_key(api_key)
 
     def open_target(self, ih: str) -> dict[str, Any]:
         target = self._engine.get_open_target(ih)
